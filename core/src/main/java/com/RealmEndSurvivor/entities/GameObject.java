@@ -11,12 +11,16 @@ public abstract class GameObject {
     private Integer height;
     private boolean onCollision = true;
 
-    public GameObject(Integer width, Integer height) {
+    public GameObject(float x, float y, Integer width, Integer height) {
+        this.width = width;
+        this.height = height;
         this.width = width;
         this.height = height;
     }
 
-    public GameObject(Integer width, Integer height, boolean onCollision) {
+    public GameObject(float x, float y, Integer width, Integer height, boolean onCollision) {
+        this.width = width;
+        this.height = height;
         this.width = width;
         this.height = height;
         this.onCollision = false;
