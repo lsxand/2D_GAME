@@ -67,4 +67,4 @@ subprojects {
   }
 }
 
-eclipse.project.name = 'Realms End Survivor' + '-parent'
+eclipse.project.name = "Realms End Survivor-parent"
