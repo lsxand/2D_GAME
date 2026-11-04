@@ -1,4 +1,4 @@
-# Diagramme de Classes UML - Realm's End Survivor
+# Diagramme de Classes UML — Realm's End Survivor
 
 Ce document présente l'architecture orientée objet du jeu **Realm's End Survivor** développée en Java.
 
