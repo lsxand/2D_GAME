@@ -1,7 +1,7 @@
 package com.RealmEndSurvivor;
 
+import com.RealmEndSurvivor.screens.GameScreen;
 import com.badlogic.gdx.Game;
-import com.badlogic.gdx.ScreenAdapter;
 
 /** {@link com.badlogic.gdx.ApplicationListener} implementation shared by all platforms. */
 public class MainGame extends Game {
@@ -10,6 +10,8 @@ public class MainGame extends Game {
         setScreen(new GameScreen());
     }
 
-    private static class GameScreen extends ScreenAdapter {
+    @Override
+    public void dispose() {
+        super.dispose();
     }
 }
