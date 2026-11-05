@@ -18,6 +18,8 @@ public abstract class Character extends GameObject implements Movable {
     }
 
     public void move(Vector2 direction, float delta) {
+        // len : calcule la longueur du vecteur (distance)
+        // nor : normalise le vecteur direction mais longeur = 1. (évite que le joueur se déplace plus vite en diagonale)
         if (direction.len() > 0) {
             direction.nor();
             super.position_x += direction.x * speed * delta;
