@@ -1,11 +1,17 @@
 package com.RealmEndSurvivor;
 
+import com.RealmEndSurvivor.screens.GameScreen;
 import com.badlogic.gdx.Game;
 
 /** {@link com.badlogic.gdx.ApplicationListener} implementation shared by all platforms. */
-public class Main extends Game {
+public class MainGame extends Game {
     @Override
     public void create() {
-        setScreen(new FirstScreen());
+        setScreen(new GameScreen());
+    }
+
+    @Override
+    public void dispose() {
+        super.dispose();
     }
 }
