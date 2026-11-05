@@ -14,15 +14,15 @@ public abstract class GameObject {
     public GameObject(float x, float y, Integer width, Integer height) {
         this.width = width;
         this.height = height;
-        this.width = width;
-        this.height = height;
+        this.position_x = x;
+        this.position_y = y;
     }
 
     public GameObject(float x, float y, Integer width, Integer height, boolean onCollision) {
         this.width = width;
         this.height = height;
-        this.width = width;
-        this.height = height;
+        this.position_x = x;
+        this.position_y = y;
         this.onCollision = false;
     }
 

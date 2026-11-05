@@ -10,7 +10,7 @@ public abstract class Character extends GameObject implements Movable {
     protected int hp;
     protected int maxHp;
 
-    public Character(float x, float y, float speed, int hp, int maxHealth, Integer width, Integer height) {
+    public Character(float x, float y, float speed, int hp, int maxHp, Integer width, Integer height) {
         super(x, y, width, height);
         this.speed = speed;
         this.maxHp = maxHp;
