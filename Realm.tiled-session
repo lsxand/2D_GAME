@@ -1,9 +1,10 @@
 {
-    "activeFile": "assets/map/map.tmx",
+    "activeFile": "assets/map/water.tsx",
+    "automapping.whileDrawing": false,
     "expandedProjectPaths": [
         "assets/map",
-        "assets",
-        "."
+        ".",
+        "assets"
     ],
     "file.lastUsedOpenFilter": "All Files (*)",
     "fileStates": {
@@ -32,11 +33,11 @@
             "scaleInEditor": 1
         },
         "assets/map/map.tmx": {
-            "scale": 1,
-            "selectedLayer": 3,
+            "scale": 0.25,
+            "selectedLayer": 8,
             "viewCenter": {
-                "x": 545,
-                "y": 289
+                "x": 1868,
+                "y": 780
             }
         },
         "assets/map/sol.tsx": {
@@ -64,15 +65,14 @@
     "map.lastUsedFormat": "tmx",
     "map.width": 120,
     "openFiles": [
-        "assets/map/map.tmx",
-        "assets/map/sol.tsx"
+        "assets/map/water.tsx"
     ],
     "project": "Realm.tiled-project",
     "recentFiles": [
+        "assets/map/water.tsx",
         "assets/map/sol.tsx",
         "assets/map/map.tmx",
         "assets/map/Fond.tsx",
-        "assets/map/water.tsx",
         "/home/anthony/Downloads/map/map.tmx",
         "assets/map.tmx",
         "assets/world.tsx",
