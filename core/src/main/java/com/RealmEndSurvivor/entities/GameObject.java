@@ -3,10 +3,10 @@ package com.RealmEndSurvivor.entities;
 
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector2;
 
 public abstract class GameObject {
-    protected float position_x;
-    protected float position_y;
+    protected Vector2 postion;
     private Integer width;
     private Integer height;
     private boolean onCollision = true;
@@ -14,15 +14,13 @@ public abstract class GameObject {
     public GameObject(float x, float y, Integer width, Integer height) {
         this.width = width;
         this.height = height;
-        this.position_x = x;
-        this.position_y = y;
+        this.postion = new Vector2(x, y);
     }
 
     public GameObject(float x, float y, Integer width, Integer height, boolean onCollision) {
         this.width = width;
         this.height = height;
-        this.position_x = x;
-        this.position_y = y;
+        this.postion = new Vector2(x, y);
         this.onCollision = false;
     }
 
@@ -34,12 +32,8 @@ public abstract class GameObject {
         return height;
     }
 
-    public float getPosition_x() {
-        return position_x;
-    }
-
-    public float getPosition_y() {
-        return position_y;
+    public Vector2 getPostion() {
+        return postion;
     }
 
     public void render(SpriteBatch batch) {
@@ -47,7 +41,7 @@ public abstract class GameObject {
     }
 
     public Rectangle getBounds() {
-        return new Rectangle(position_x, position_y, width, height);
+        return new Rectangle(postion.x, postion.y, width, height);
     }
 
 }

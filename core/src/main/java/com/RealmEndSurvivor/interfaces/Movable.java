@@ -1,9 +1,7 @@
 package com.RealmEndSurvivor.interfaces;
 
+import com.badlogic.gdx.math.Vector2;
+
 public interface Movable {
-    public void moveRight();
-    public void moveLeft();
-    public void moveUp();
-    public void moveDown();
-    public void move(double x, double y);
+    public void move(Vector2 direction, float delta);
 }
