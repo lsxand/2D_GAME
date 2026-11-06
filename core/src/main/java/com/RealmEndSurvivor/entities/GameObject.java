@@ -9,7 +9,7 @@ public abstract class GameObject {
     protected float position_y;
     private Integer width;
     private Integer height;
-    private boolean onCollision = true;
+    // private boolean onCollision = true;
 
     public GameObject(float x, float y, Integer width, Integer height) {
         this.width = width;
