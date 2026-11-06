@@ -16,7 +16,7 @@ public abstract class Character extends GameObject implements Movable {
         this.maxHp = maxHp;
         this.hp = maxHp;
     }
-²
+
     public void move(Vector2 targetDirection, float delta) {
         if (targetDirection.len() > 0) {
             targetDirection.nor();

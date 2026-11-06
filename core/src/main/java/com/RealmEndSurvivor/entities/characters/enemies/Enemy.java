@@ -58,9 +58,9 @@ public abstract class Enemy extends Character {
     @Override
     protected void attack() {
         Rectangle attackBox = new Rectangle(getPostion().x + facing * 20, getPostion().y, getWidth(), getHeight());
-        if (attackBox.overlaps(target.hitbox)) {
-            target.takeDamage(damage);
-        }
+        // if (attackBox.overlaps(target.hitbox)) {
+        //     target.takeDamage(damage);
+        // }
     }
 
     
@@ -95,28 +95,28 @@ public abstract class Enemy extends Character {
         else
             facing = -1;
 
-        switch (state) {
-            case IDLE:
-                if (dist < detectionRange)
-                    state = State.CHASE;
-                break;
-            case CHASE:
-                move(postion, delta);
-                if (dist <= rangeAttack)
-                    state = State.ATTACK;
-                else if (dist > detectionRange)
-                    state = State.IDLE;
-                break;
-            case ATTACK:
-            if (cooldown <= 0) {
-            attack();
-            cooldown = attackDelay;
-            }
-            if (dist > rangeAttack)
-            state = State.CHASE;
-            break;
-        }
-        cooldown -= delta;
+        // switch (state) {
+        //     case IDLE:
+        //         if (dist < detectionRange)
+        //             state = State.CHASE;
+        //         break;
+        //     case CHASE:
+        //         move(postion, delta);
+        //         if (dist <= rangeAttack)
+        //             state = State.ATTACK;
+        //         else if (dist > detectionRange)
+        //             state = State.IDLE;
+        //         break;
+        //     case ATTACK:
+        //     if (cooldown <= 0) {
+        //     attack();
+        //     cooldown = attackDelay;
+        //     }
+        //     if (dist > rangeAttack)
+        //     state = State.CHASE;
+        //     break;
+        // }
+        // cooldown -= delta;
     }
 
     public Rectangle getHitbox() {
