@@ -1,6 +1,8 @@
 package com.RealmEndSurvivor.screens;
 
 import com.RealmEndSurvivor.entities.characters.Player;
+import com.RealmEndSurvivor.entities.characters.enemies.Enemy;
+import com.RealmEndSurvivor.entities.characters.enemies.TrashMob;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.ScreenUtils;
@@ -8,13 +10,17 @@ import com.badlogic.gdx.utils.ScreenUtils;
 /** First screen of the application. Displayed after the application is created. */
 public class GameScreen implements Screen {
 
-    private SpriteBatch batch;
+    private SpriteBatch batchPlayer;
+    private SpriteBatch batchZombie;
     private Player player;
+    private Enemy zombie;
 
     @Override
     public void show() {
-        batch = new SpriteBatch();
+        batchPlayer = new SpriteBatch();
+        batchZombie = new SpriteBatch();
         player = new Player();
+        zombie = new TrashMob();
     }
 
     @Override
@@ -22,9 +28,15 @@ public class GameScreen implements Screen {
         // Draw your screen here. "delta" is the time since last render in seconds.
         ScreenUtils.clear(0.1f, 0.1f, 0.15f, 1);
         player.update(delta);
-        batch.begin();
-        player.render(batch);
-        batch.end();
+        batchPlayer.begin();
+        player.render(batchPlayer);
+        batchPlayer.end();
+        
+        batchZombie.begin();
+        zombie.render(batchZombie);
+        batchZombie.end();
+        // zombie.update(delta);
+        
     }
 
     @Override
@@ -54,7 +66,8 @@ public class GameScreen implements Screen {
     @Override
     public void dispose() {
         // Destroy screen's assets here.
-        batch.dispose();
+        batchPlayer.dispose();
+        batchPlayer.dispose();
         player.dispose();
     }
 

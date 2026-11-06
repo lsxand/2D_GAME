@@ -36,9 +36,7 @@ public abstract class GameObject {
         return position;
     }
 
-    public void render(SpriteBatch batch) {
-
-    }
+    public abstract void render(SpriteBatch batch);
 
     public Rectangle getBounds() {
         return new Rectangle(position.x, position.y, width, height);
