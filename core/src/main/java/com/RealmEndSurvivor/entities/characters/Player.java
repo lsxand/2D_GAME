@@ -1,6 +1,5 @@
 package com.RealmEndSurvivor.entities.characters;
 
-import com.RealmEndSurvivor.interfaces.Movable;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Texture;
@@ -10,7 +9,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 
-public class Player extends Character implements Movable {     
+public class Player extends Character {     
     private int shieldCharges;
     private int maxShieldCharges;
     private float inGrassTimer;
