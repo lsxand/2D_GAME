@@ -1,5 +1,5 @@
 {
-    "activeFile": "assets/map/water.tsx",
+    "activeFile": "assets/map/map.tmx",
     "automapping.whileDrawing": false,
     "expandedProjectPaths": [
         "assets/map",
@@ -33,11 +33,11 @@
             "scaleInEditor": 1
         },
         "assets/map/map.tmx": {
-            "scale": 0.25,
-            "selectedLayer": 8,
+            "scale": 0.5,
+            "selectedLayer": 7,
             "viewCenter": {
-                "x": 1868,
-                "y": 780
+                "x": 1089,
+                "y": 856
             }
         },
         "assets/map/sol.tsx": {
@@ -60,19 +60,20 @@
         }
     },
     "frame.defaultDuration": 100,
-    "last.imagePath": "/home/anthony/Downloads/tileset_medieval_libgdx",
+    "last.imagePath": "/home/anthony/Documents/Epitech/Projet/realm2D/assets/image",
     "map.height": 68,
     "map.lastUsedFormat": "tmx",
     "map.width": 120,
     "openFiles": [
-        "assets/map/water.tsx"
+        "assets/map/map.tmx",
+        "assets/map/sol.tsx"
     ],
     "project": "Realm.tiled-project",
     "recentFiles": [
-        "assets/map/water.tsx",
         "assets/map/sol.tsx",
         "assets/map/map.tmx",
         "assets/map/Fond.tsx",
+        "assets/map/water.tsx",
         "/home/anthony/Downloads/map/map.tmx",
         "assets/map.tmx",
         "assets/world.tsx",

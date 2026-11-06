@@ -1,26 +1,46 @@
 package com.RealmEndSurvivor.screens;
 
+import com.RealmEndSurvivor.world.GameMap;
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.OrthographicCamera;
 
 /** First screen of the application. Displayed after the application is created. */
 public class GameScreen implements Screen {
+    private GameMap gameMap;
+    private OrthographicCamera camera;
+
     @Override
     public void show() {
-        // Prepare your screen here.
+        gameMap = new GameMap();
+        camera = new OrthographicCamera();
+        updateCamera(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
     }
 
     @Override
     public void render(float delta) {
-        // Draw your screen here. "delta" is the time since last render in seconds.
+        Gdx.gl.glClearColor(0f, 0f, 0f, 1f);
+        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+        camera.update();
+        gameMap.render(camera);
     }
 
     @Override
     public void resize(int width, int height) {
         // If the window is minimized on a desktop (LWJGL3) platform, width and height are 0, which causes problems.
         // In that case, we don't resize anything, and wait for the window to be a normal size before updating.
-        if(width <= 0 || height <= 0) return;
+        if (width <= 0 || height <= 0 || gameMap == null) return;
+        updateCamera(width, height);
 
         // Resize your screen here. The parameters represent the new window size.
+    }
+
+    private void updateCamera(int width, int height) {
+        camera.setToOrtho(false, width, height);
+        camera.position.set(gameMap.getWidth() / 2f, gameMap.getHeight() / 2f, 0f);
+        camera.zoom = Math.max(gameMap.getWidth() / (float) width, gameMap.getHeight() / (float) height);
+        camera.update();
     }
 
     @Override
@@ -40,6 +60,8 @@ public class GameScreen implements Screen {
 
     @Override
     public void dispose() {
-        // Destroy screen's assets here.
+        if (gameMap != null) {
+            gameMap.dispose();
+        }
     }
 }
