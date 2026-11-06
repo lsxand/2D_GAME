@@ -3,7 +3,7 @@ package com.RealmEndSurvivor.entities;
 
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Rectangle;
-
+    
 public abstract class GameObject {
     protected float position_x;
     protected float position_y;

@@ -1,29 +1,30 @@
 package com.RealmEndSurvivor.screens;
 
-import com.RealmEndSurvivor.world.GameMap;
-import com.badlogic.gdx.Gdx;
+import com.RealmEndSurvivor.entities.characters.Player;
 import com.badlogic.gdx.Screen;
-import com.badlogic.gdx.graphics.GL20;
-import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.utils.ScreenUtils;
 
 /** First screen of the application. Displayed after the application is created. */
 public class GameScreen implements Screen {
-    private GameMap gameMap;
-    private OrthographicCamera camera;
+
+    private SpriteBatch batch;
+    private Player player;
 
     @Override
     public void show() {
-        gameMap = new GameMap();
-        camera = new OrthographicCamera();
-        updateCamera(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+        batch = new SpriteBatch();
+        player = new Player();
     }
 
     @Override
     public void render(float delta) {
-        Gdx.gl.glClearColor(0f, 0f, 0f, 1f);
-        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
-        camera.update();
-        gameMap.render(camera);
+        // Draw your screen here. "delta" is the time since last render in seconds.
+        ScreenUtils.clear(0.1f, 0.1f, 0.15f, 1);
+        player.update(delta);
+        batch.begin();
+        player.render(batch);
+        batch.end();
     }
 
     @Override
@@ -60,8 +61,8 @@ public class GameScreen implements Screen {
 
     @Override
     public void dispose() {
-        if (gameMap != null) {
-            gameMap.dispose();
-        }
+        // Destroy screen's assets here.
+        batch.dispose();
+        player.dispose();
     }
 }
