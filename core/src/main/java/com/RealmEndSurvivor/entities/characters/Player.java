@@ -27,7 +27,7 @@ public class Player extends Character implements Movable {
     private boolean facingLeft = false;
 
     public Player() {
-        super(0, 0, 200f, 100, 100, 500, 420);
+        super(0, 0, 200f, 100, 100, 0, 0);
         this.maxShieldCharges = 3;
         this.shieldCharges = this.maxShieldCharges;
         this.inGrassTimer = 3f;
