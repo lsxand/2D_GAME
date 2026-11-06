@@ -6,7 +6,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 
 public abstract class GameObject {
-    protected Vector2 postion;
+    protected Vector2 position;
     private Integer width;
     private Integer height;
     private boolean onCollision = true;
@@ -14,13 +14,13 @@ public abstract class GameObject {
     public GameObject(float x, float y, Integer width, Integer height) {
         this.width = width;
         this.height = height;
-        this.postion = new Vector2(x, y);
+        this.position = new Vector2(x, y);
     }
 
     public GameObject(float x, float y, Integer width, Integer height, boolean onCollision) {
         this.width = width;
         this.height = height;
-        this.postion = new Vector2(x, y);
+        this.position = new Vector2(x, y);
         this.onCollision = false;
     }
 
@@ -33,7 +33,7 @@ public abstract class GameObject {
     }
 
     public Vector2 getPostion() {
-        return postion;
+        return position;
     }
 
     public void render(SpriteBatch batch) {
@@ -41,7 +41,7 @@ public abstract class GameObject {
     }
 
     public Rectangle getBounds() {
-        return new Rectangle(postion.x, postion.y, width, height);
+        return new Rectangle(position.x, position.y, width, height);
     }
 
 }
