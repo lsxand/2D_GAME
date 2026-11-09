@@ -19,7 +19,8 @@ public abstract class Character extends GameObject implements Movable {
 
     public void move(Vector2 direction, float customSpeed, float delta) {
         // len : calcule la longueur du vecteur (distance)
-        // nor : normalise le vecteur direction mais longeur = 1. (évite que le joueur se déplace plus vite en diagonale)
+        // nor : normalise le vecteur direction mais longeur = 1. (évite que le joueur
+        // se déplace plus vite en diagonale)
         if (direction.len() > 0) {
             direction.nor();
             super.position.x += direction.x * customSpeed * delta;
@@ -77,6 +78,21 @@ public abstract class Character extends GameObject implements Movable {
     @Override
     public float getHitboxWidth() {
         return super.getHitboxWidth();
+    }
+
+    @Override
+    public boolean collidesWith(GameObject other) {
+        return super.collidesWith(other);
+    }
+
+    @Override
+    public CollisionType getCollisionType() {
+        return super.getCollisionType();
+    }
+
+    @Override
+    public void setCollisionType(CollisionType collisionType) {
+        super.setCollisionType(collisionType);
     }
 
 }

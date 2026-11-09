@@ -43,6 +43,7 @@ public class Player extends Character implements Disposable {
         this.isCoughing = false;
         this.activeWeaponIndex = 0;
         this.coinsCollected = 0;
+        super.setCollisionType(CollisionType.PLAYER);
 
         sheet = new Texture("sprites/player/player_sheet.png");
         sheet.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);

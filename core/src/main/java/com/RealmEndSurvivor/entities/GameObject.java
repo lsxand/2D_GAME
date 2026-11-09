@@ -7,8 +7,16 @@ import com.badlogic.gdx.math.Vector2;
 
 public abstract class GameObject {
 
+    public enum CollisionType {
+        PLAYER,
+        ENEMY,
+        MAP_OBJECT,
+        MAP_LIMIT
+    }
+
     protected Vector2 position;
     Rectangle hitbox;
+    CollisionType collisionType;
     boolean onCollision = true;
 
     public GameObject(float x, float y, Integer width, Integer height) {
@@ -38,4 +46,19 @@ public abstract class GameObject {
     public float getHitboxHeight() {
         return hitbox.getHeight();
     }
+
+    public boolean collidesWith(GameObject other) {
+        return this.onCollision
+            && other.onCollision
+            && this.hitbox.overlaps(other.hitbox);
+    }
+
+    public CollisionType getCollisionType() {
+        return collisionType;
+    }
+
+    public void setCollisionType(CollisionType collisionType) {
+        this.collisionType = collisionType;
+    }
+    
 }

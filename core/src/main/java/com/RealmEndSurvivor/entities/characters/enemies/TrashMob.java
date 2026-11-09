@@ -19,7 +19,6 @@ public class TrashMob extends Enemy {
 
     public TrashMob() {
         super(50, 50, 50f, 40, 5, 30, 80);
-
         // Découpe des sprites
         Texture sheet = new Texture("sprites/zombie/zombie_latest.png");
         TextureRegion[][] grid = TextureRegion.split(sheet, 128, 128);

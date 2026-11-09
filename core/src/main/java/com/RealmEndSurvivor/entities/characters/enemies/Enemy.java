@@ -30,6 +30,8 @@ public abstract class Enemy extends Character {
             Integer height) {
         super(x, y, speed, maxHp, width, height);
         this.damage = damage;
+        super.setCollisionType(CollisionType.ENEMY);
+
 
         // this.cooldown = cooldown;
         // this.hitbox = new Rectangle(x, y, width, height);
