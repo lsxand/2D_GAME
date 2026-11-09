@@ -1,46 +1,95 @@
 package com.RealmEndSurvivor.screens;
 
-import com.RealmEndSurvivor.entities.characters.Player;
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.utils.ScreenUtils;
+import com.RealmEndSurvivor.world.GameMap;
+import com.RealmEndSurvivor.world.GameWorld;
+import com.badlogic.gdx.physics.box2d.Box2DDebugRenderer;
+import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.OrthographicCamera;
+
 
 /** First screen of the application. Displayed after the application is created. */
 public class GameScreen implements Screen {
 
     private SpriteBatch batch;
-    private Player player;
+    private OrthographicCamera camera;
+
+    private GameMap gameMap;
+    private GameWorld gameWorld;
+
+    private Box2DDebugRenderer debugRenderer;
+
+    // Définition des dimensions du monde (4x 1080p en configuration 2x2)
+    private static final float WORLD_WIDTH = 3840f;
+    private static final float WORLD_HEIGHT = 2160f;
+
+    // Dimensions de la "fenêtre cible" visible par le joueur à l'écran (ex: 1080p standard)
+    private static final float VIEW_WIDTH = 1920f;
+    private static final float VIEW_HEIGHT = 1080f;
 
     @Override
     public void show() {
         batch = new SpriteBatch();
-        player = new Player();
+        camera = new OrthographicCamera();
+        camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+        
+        camera.zoom = 3f; // Exemple : Légèrement dézoomé pour voir plus grand
+        camera.position.set(WORLD_WIDTH / 2f, WORLD_HEIGHT / 2f, 0);
+
+        gameMap = new GameMap();
+        gameWorld = new GameWorld(gameMap.getMap());
+
+        // 3. Initialiser le SpriteBatch et la texture du personnage
+        batch = new SpriteBatch();
+
+        debugRenderer = new Box2DDebugRenderer();
+    }
+
+    private void handleCameraMovement() {
+        // Exemple pour empêcher la caméra de sortir des limites de la carte de 4x1080p
+        float minX = VIEW_WIDTH / 2f;
+        float maxX = WORLD_WIDTH - (VIEW_WIDTH / 2f);
+        float minY = VIEW_HEIGHT / 2f;
+        float maxY = WORLD_HEIGHT - (VIEW_HEIGHT / 2f);
+
+        // Ajustez la position X et Y de votre caméra ici, puis contaignez-la :
+        camera.position.x = Math.max(minX, Math.min(camera.position.x, maxX));
+        camera.position.y = Math.max(minY, Math.min(camera.position.y, maxY));
     }
 
     @Override
-    public void render(float delta) {
-        // Draw your screen here. "delta" is the time since last render in seconds.
-        ScreenUtils.clear(0.1f, 0.1f, 0.15f, 1);
-        player.update(delta);
-        batch.begin();
-        player.render(batch);
-        batch.end();
-    }
+        public void render(float delta) {
+            // Nettoyer l'écran
+            Gdx.gl.glClearColor(0, 0, 0, 1);
+            Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+
+            // 1. Mettre à jour la logique du monde (physique + joueur)
+            gameWorld.update(delta);
+
+            // 2. Faire suivre la caméra par le joueur (en utilisant ton code de clamp avec gameMap.getWidth/Height)
+            // updateCamera(gameWorld.getPlayer().getX(), gameWorld.getPlayer().getY());
+            handleCameraMovement();
+            camera.update();
+
+            // --- ÉTAPE 3 : Rendu de la carte ---
+            gameMap.render(camera);
+
+            // --- ÉTAPE 4 : Rendu des éléments du jeu (joueur, armes, etc.) ---
+            batch.setProjectionMatrix(camera.combined);
+            batch.begin();
+            gameWorld.getPlayer().render(batch);
+            batch.end();
+
+            // --- ÉTAPE 5 : Affichage des lignes de collision Box2D (pour tester) ---
+            debugRenderer.render(gameWorld.getWorld(), camera.combined);
+        }
 
     @Override
     public void resize(int width, int height) {
-        // If the window is minimized on a desktop (LWJGL3) platform, width and height are 0, which causes problems.
-        // In that case, we don't resize anything, and wait for the window to be a normal size before updating.
-        if (width <= 0 || height <= 0 || gameMap == null) return;
-        updateCamera(width, height);
-
-        // Resize your screen here. The parameters represent the new window size.
-    }
-
-    private void updateCamera(int width, int height) {
-        camera.setToOrtho(false, width, height);
-        camera.position.set(gameMap.getWidth() / 2f, gameMap.getHeight() / 2f, 0f);
-        camera.zoom = Math.max(gameMap.getWidth() / (float) width, gameMap.getHeight() / (float) height);
+        camera.viewportWidth = width;
+        camera.viewportHeight = height;
         camera.update();
     }
 
@@ -61,8 +110,9 @@ public class GameScreen implements Screen {
 
     @Override
     public void dispose() {
-        // Destroy screen's assets here.
+        gameMap.dispose();
+        gameWorld.dispose();
         batch.dispose();
-        player.dispose();
+        debugRenderer.dispose();
     }
 }

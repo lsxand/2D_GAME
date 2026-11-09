@@ -5,25 +5,26 @@ import com.RealmEndSurvivor.interfaces.Movable;
 import com.badlogic.gdx.math.Vector2;
 
 public abstract class Character extends GameObject implements Movable {
-    
-    protected float speed;
-    protected int hp;
-    protected int maxHp;
 
-    public Character(float x, float y, float speed, int hp, int maxHp, Integer width, Integer height) {
+    float speed;
+    int hp;
+    int maxHp;
+
+    public Character(float x, float y, float speed, int maxHp, Integer width, Integer height) {
         super(x, y, width, height);
         this.speed = speed;
         this.maxHp = maxHp;
         this.hp = maxHp;
     }
 
-    public void move(Vector2 direction, float delta) {
+    public void move(Vector2 direction, float customSpeed, float delta) {
         // len : calcule la longueur du vecteur (distance)
         // nor : normalise le vecteur direction mais longeur = 1. (évite que le joueur se déplace plus vite en diagonale)
         if (direction.len() > 0) {
             direction.nor();
-            super.position_x += direction.x * speed * delta;
-            super.position_y += direction.y * speed * delta;
+            super.position.x += direction.x * customSpeed * delta;
+            super.position.y += direction.y * customSpeed * delta;
+            super.updateHitbox();
         }
     }
 
@@ -31,25 +32,25 @@ public abstract class Character extends GameObject implements Movable {
         return speed;
     }
 
-    public void takeDamage(int amount){
+    public void takeDamage(int amount) {
 
         this.hp -= amount;
-        if (this.hp < 0){
+        if (this.hp < 0) {
             this.hp = 0;
         }
     }
 
-    public void heal(int amount){
+    public void heal(int amount) {
         this.hp += amount;
-        if (this.hp > this.maxHp){
+        if (this.hp > this.maxHp) {
             this.hp = this.maxHp;
         }
     }
 
-    public abstract void attack();
+    protected abstract void attack();
 
-    public boolean isAlive(){
-        if (hp <= 0){
+    public boolean isAlive() {
+        if (hp <= 0) {
             return false;
         }
         return true;
@@ -63,14 +64,19 @@ public abstract class Character extends GameObject implements Movable {
         return maxHp;
     }
 
-    @Override 
-    public float getPosition_x() {
-        return super.getPosition_x();
+    @Override
+    public Vector2 getPosition() {
+        return super.getPosition();
     }
 
     @Override
-    public float getPosition_y() {
-        return super.getPosition_y();
+    public float getHitboxHeight() {
+        return super.getHitboxHeight();
     }
-    
+
+    @Override
+    public float getHitboxWidth() {
+        return super.getHitboxWidth();
+    }
+
 }

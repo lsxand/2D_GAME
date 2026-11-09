@@ -3,51 +3,39 @@ package com.RealmEndSurvivor.entities;
 
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Rectangle;
-    
+import com.badlogic.gdx.math.Vector2;
+
 public abstract class GameObject {
-    protected float position_x;
-    protected float position_y;
-    private Integer width;
-    private Integer height;
-    private boolean onCollision = true;
+
+    protected Vector2 position;
+    Rectangle hitbox;
+    boolean onCollision = true;
 
     public GameObject(float x, float y, Integer width, Integer height) {
-        this.width = width;
-        this.height = height;
-        this.position_x = x;
-        this.position_y = y;
+        this.position = new Vector2(x, y);
+        this.hitbox = new Rectangle(position.x, position.y, width, height);
     }
 
     public GameObject(float x, float y, Integer width, Integer height, boolean onCollision) {
-        this.width = width;
-        this.height = height;
-        this.position_x = x;
-        this.position_y = y;
+        this.position = new Vector2(x, y);
         this.onCollision = false;
     }
 
-    public Integer getWidth() {
-        return width;
+    public Vector2 getPosition() {
+        return position;
     }
 
-    public Integer getHeight() {
-        return height;
+    public abstract void render(SpriteBatch batch);
+
+    public void updateHitbox() {
+        hitbox.setPosition(position.x, position.y);
     }
 
-    public float getPosition_x() {
-        return position_x;
+    public float getHitboxWidth() {
+        return hitbox.getWidth();
     }
 
-    public float getPosition_y() {
-        return position_y;
+    public float getHitboxHeight() {
+        return hitbox.getHeight();
     }
-
-    public void render(SpriteBatch batch) {
-
-    }
-
-    public Rectangle getBounds() {
-        return new Rectangle(position_x, position_y, width, height);
-    }
-
 }

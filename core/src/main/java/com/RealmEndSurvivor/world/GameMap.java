@@ -24,6 +24,10 @@ public class GameMap {
         height = mapHeight * tileHeight;
     }
 
+    public TiledMap getMap() {
+        return map;
+    }
+
     public void render(OrthographicCamera camera) {
         renderer.setView(camera);
         renderer.render();
