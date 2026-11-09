@@ -51,7 +51,7 @@ public abstract class Enemy extends Character {
 
     // Si le monstre est proche de la cible
     public void onContact() {
-        float dist = getPostion().dst(target.getPostion());
+        float dist = getPosition().dst(target.getPosition());
         if (target == null
                 || !target.isAlive()
                 || !isAlive()) {
@@ -64,7 +64,7 @@ public abstract class Enemy extends Character {
 
     @Override
     protected void attack() {
-        Rectangle attackBox = new Rectangle(getPostion().x + facing * 20, getPostion().y, getWidth(), getHeight());
+        Rectangle attackBox = new Rectangle(getPosition().x + facing * 20, getPosition().y, getWidth(), getHeight());
         // if (attackBox.overlaps(target.hitbox)) {
         // target.takeDamage(damage);
         // }

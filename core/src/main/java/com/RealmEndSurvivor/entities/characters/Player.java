@@ -8,8 +8,20 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
+import com.badlogic.gdx.utils.Disposable;
 
-public class Player extends Character {     
+public class Player extends Character implements Disposable {     
+    
+    public enum State {
+        IDLE, WALK, RUN, ATTACK, SHIELD, DAMAGE, HEAL, DEATH
+    }
+
+    private State currentState = State.IDLE;
+    private float stateTime = 0f;
+    private boolean facingLeft = false;
+
+    private final Vector2 direction = new Vector2();
+
     private int shieldCharges;
     private int maxShieldCharges;
     private float inGrassTimer;
@@ -17,16 +29,14 @@ public class Player extends Character {
     private int activeWeaponIndex;
     private int coinsCollected;
 
-    // --- Animation & Déplacement ---
+    // --- Animations ---
     private Texture sheet;
-    private Animation<TextureRegion> idleAnim;
-    private Animation<TextureRegion> walkAnim;
-    private float stateTime = 0f;
-    private boolean isMoving = false;
-    private boolean facingLeft = false;
+    private Animation<TextureRegion> idleAnim, walkAnim, runAnim, attackAnim;
+    private Animation<TextureRegion> shieldAnim, damageAnim, healAnim, deathAnim;
+        
 
     public Player() {
-        super(0,0, 100f, 100, 96, 96);
+        super(0,0, 100f, 100, 30, 50);
         this.maxShieldCharges = 3;
         this.shieldCharges = this.maxShieldCharges;
         this.inGrassTimer = 3f;
@@ -36,49 +46,114 @@ public class Player extends Character {
 
         sheet = new Texture("sprites/player/player_sheet.png");
         sheet.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
-
         TextureRegion[][] grid = TextureRegion.split(sheet, 96, 96);
         
-        // Ligne 0 : Idle (6 frames)
-        Array<TextureRegion> idleFrames = new Array<>();
-        for (int i = 0; i < 6; i++) {
-            idleFrames.add(grid[0][i]);
-        }
-        idleAnim = new Animation<>(0.25f, idleFrames, Animation.PlayMode.LOOP);
+        idleAnim   = createAnimation(grid[0], 6, 0.25f, Animation.PlayMode.LOOP);
+        walkAnim   = createAnimation(grid[1], 8, 0.10f, Animation.PlayMode.LOOP);
+        runAnim    = createAnimation(grid[2], 8, 0.07f, Animation.PlayMode.LOOP);
+        attackAnim = createAnimation(grid[3], 7, 0.05f, Animation.PlayMode.NORMAL);
+        shieldAnim = createAnimation(grid[4], 4, 0.10f, Animation.PlayMode.NORMAL);
+        damageAnim = createAnimation(grid[5], 4, 0.10f, Animation.PlayMode.NORMAL);
+        healAnim   = createAnimation(grid[6], 5, 0.10f, Animation.PlayMode.NORMAL);
+        deathAnim  = createAnimation(grid[7], 8, 0.12f, Animation.PlayMode.NORMAL);
+    }
 
-        // Ligne 1 : Walk (8 frames)
-        Array<TextureRegion> walkFrames = new Array<>();
-        for (int i = 0; i < 8; i++) {
-            walkFrames.add(grid[1][i]);
+    private Animation<TextureRegion> createAnimation(TextureRegion[] row, int frameCount, float frameDuration, Animation.PlayMode mode) {
+        Array<TextureRegion> frames = new Array<>();
+        for (int i = 0; i < frameCount; i++) {
+            frames.add(row[i]);
         }
-        walkAnim = new Animation<>(0.10f, walkFrames, Animation.PlayMode.LOOP);
+        return new Animation<>(frameDuration, frames, mode);
     }
 
     public void update(float delta) {
-        stateTime += delta;
+        if (currentState == State.DEATH) {
+            stateTime += delta;
+            return;
+        }
 
-        float vx = 0;
-        float vy = 0;
+        // Interdiction de tout mouvement ou nouvelle action jusqu'à la fin de l'animation (attaque, dégât, soin).
+        if (currentState == State.ATTACK || currentState == State.SHIELD || currentState == State.DAMAGE || currentState == State.HEAL) {
+            stateTime += delta;
+
+            // Dès que l'animation se termine, on libère le joueur en le remettant en IDLE
+            if (isAnimationFinished()) {
+                currentState = State.IDLE;
+                stateTime = 0f;
+            }
+            return; // quitte méthode update pour ignorer les touches clavier
+        }
+
+        // Gestion marche et course
+        State newState = currentState;
+        direction.set(0, 0);
 
         if (Gdx.input.isKeyPressed(Input.Keys.A) || Gdx.input.isKeyPressed(Input.Keys.LEFT)) {
-            vx -= speed;
+            direction.x -= 1;
             facingLeft = true;
         }
         if (Gdx.input.isKeyPressed(Input.Keys.D) || Gdx.input.isKeyPressed(Input.Keys.RIGHT)) {
-            vx += speed;
+            direction.x += 1;
             facingLeft = false;
         }
         if (Gdx.input.isKeyPressed(Input.Keys.W) || Gdx.input.isKeyPressed(Input.Keys.UP)) {
-            vy += speed;
+            direction.y += 1;
         }
         if (Gdx.input.isKeyPressed(Input.Keys.S) || Gdx.input.isKeyPressed(Input.Keys.DOWN)) {
-            vy -= speed;
+            direction.y -= 1;
         }
 
-        
-        move(new Vector2(vx * delta, vy * delta), delta);
+        // Gestion du mouvement
+        boolean isMoving = !direction.isZero();
+        if (isMoving) {
+            boolean isRunning = Gdx.input.isKeyPressed(Input.Keys.SHIFT_LEFT);
+            newState = isRunning ? State.RUN : State.WALK;
+            float currentSpeed = isRunning ? speed * 2.0f : speed;
 
-        isMoving = (vx != 0 || vy != 0);
+            move(direction, currentSpeed, delta);
+        } else if (currentState == State.WALK || currentState == State.RUN) {
+            newState = State.IDLE;
+        }
+
+        // Déclencher une attaque (prioritaire sur le mouvement)
+        if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
+            newState = State.ATTACK;
+        }
+
+        // Déclencher un bouclier (prioritaire sur le mouvement)
+        if (Gdx.input.isKeyJustPressed(Input.Keys.V)) {
+            newState = State.SHIELD;
+        }
+
+        // Déclencher un soin (prioritaire sur le mouvement)
+        if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
+            newState = State.HEAL;
+        }
+
+
+        // Gestion des transitions d'état
+        if (currentState != newState) {
+            currentState = newState;
+            stateTime = 0f; // Remet l'animation au début
+        } else {
+            stateTime += delta;
+        }
+    }
+
+    private boolean isAnimationFinished() {
+        switch (currentState) {
+            case ATTACK: return attackAnim.isAnimationFinished(stateTime);
+            case DAMAGE: return damageAnim.isAnimationFinished(stateTime);
+            case HEAL:   return healAnim.isAnimationFinished(stateTime);
+            case DEATH:  return deathAnim.isAnimationFinished(stateTime);
+            case SHIELD:  return deathAnim.isAnimationFinished(stateTime);
+            default:     return false;
+        }
+    }
+
+    @Override
+    public void move(Vector2 direction, float speed) {
+        move(direction, speed, Gdx.graphics.getDeltaTime());
     }
     
     @Override 
@@ -88,15 +163,25 @@ public class Player extends Character {
 
     @Override
     public void render(SpriteBatch batch){
-        TextureRegion currentFrame = isMoving ? walkAnim.getKeyFrame(stateTime) : idleAnim.getKeyFrame(stateTime);
+        TextureRegion currentFrame;
 
-        if (facingLeft && !currentFrame.isFlipX()) {
-            currentFrame.flip(true, false);
-        } else if (!facingLeft && currentFrame.isFlipX()) {
-            currentFrame.flip(true, false);
+        switch (currentState) {
+            case WALK:   currentFrame = walkAnim.getKeyFrame(stateTime); break;
+            case RUN:    currentFrame = runAnim.getKeyFrame(stateTime); break;
+            case ATTACK: currentFrame = attackAnim.getKeyFrame(stateTime); break;
+            case SHIELD: currentFrame = shieldAnim.getKeyFrame(stateTime); break;
+            case DAMAGE: currentFrame = damageAnim.getKeyFrame(stateTime); break;
+            case HEAL:   currentFrame = healAnim.getKeyFrame(stateTime); break;
+            case DEATH:  currentFrame = deathAnim.getKeyFrame(stateTime); break;
+            case IDLE:
+            default:     currentFrame = idleAnim.getKeyFrame(stateTime); break;
         }
 
-        batch.draw(currentFrame, position.x, position.y, 96 * 2, 96 * 2);
+        //Inverser le sprite pour aller à gauche
+        float drawWidth = facingLeft ? -96 * 2 : 96 * 2;
+        float drawX = facingLeft ? position.x + 96 * 2 : position.x;
+
+        batch.draw(currentFrame, drawX, position.y, drawWidth, 96 * 2);
     }
 
     public void dispose(){

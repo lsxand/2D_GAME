@@ -15,11 +15,13 @@ public abstract class GameObject {
         this.width = width;
         this.height = height;
         this.position = new Vector2(x, y);
+        this.position = new Vector2(x, y);
     }
 
     public GameObject(float x, float y, Integer width, Integer height, boolean onCollision) {
         this.width = width;
         this.height = height;
+        this.position = new Vector2(x, y);
         this.position = new Vector2(x, y);
         this.onCollision = false;
     }
@@ -32,7 +34,7 @@ public abstract class GameObject {
         return height;
     }
 
-    public Vector2 getPostion() {
+    public Vector2 getPosition() {
         return position;
     }
 

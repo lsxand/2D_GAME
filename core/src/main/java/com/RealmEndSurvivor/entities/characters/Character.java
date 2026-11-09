@@ -17,13 +17,13 @@ public abstract class Character extends GameObject implements Movable {
         this.hp = maxHp;
     }
 
-    public void move(Vector2 direction, float delta) {
+    public void move(Vector2 direction, float customSpeed, float delta) {
         // len : calcule la longueur du vecteur (distance)
         // nor : normalise le vecteur direction mais longeur = 1. (évite que le joueur se déplace plus vite en diagonale)
         if (direction.len() > 0) {
             direction.nor();
-            super.position.x += direction.x * speed * delta;
-            super.position.y += direction.y * speed * delta;
+            super.position.x += direction.x * customSpeed * delta;
+            super.position.y += direction.y * customSpeed * delta;
         }
     }
 
@@ -64,8 +64,8 @@ public abstract class Character extends GameObject implements Movable {
     }
 
     @Override
-    public Vector2 getPostion() {
-        return super.getPostion();
+    public Vector2 getPosition() {
+        return super.getPosition();
     }
-}
 
+}

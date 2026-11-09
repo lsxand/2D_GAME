@@ -4,6 +4,7 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 
 public class TrashMob extends Enemy {
@@ -14,13 +15,14 @@ public class TrashMob extends Enemy {
 
     State currenState = State.IDLE;
     boolean facingLeft = false;
+    final float scale = 0.7f;
 
     public TrashMob() {
-        super(50, 50, 50f, 40, 5, 128, 128);
+        super(50, 50, 50f, 40, 5, 30, 80);
 
         // Découpe des sprites
-        Texture sheet = new Texture("sprites/zombie/test_zombie_jenova.png");
-        TextureRegion[][] grid = TextureRegion.split(sheet, 96, 96);
+        Texture sheet = new Texture("sprites/zombie/zombie_latest.png");
+        TextureRegion[][] grid = TextureRegion.split(sheet, 128, 128);
         sheet.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
 
         Array<TextureRegion> idleFrames = new Array<>();
@@ -35,8 +37,8 @@ public class TrashMob extends Enemy {
         currenState = state;
 
         // Découpe des sprites
-        Texture sheet = new Texture("sprites/zombie/test_zombie_jenova.png");
-        TextureRegion[][] grid = TextureRegion.split(sheet, 96, 96);
+        Texture sheet = new Texture("sprites/zombie/zombie_latest.png");
+        TextureRegion[][] grid = TextureRegion.split(sheet, 128, 128);
         sheet.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
 
         Array<TextureRegion> idleFrames = new Array<>();
@@ -72,6 +74,12 @@ public class TrashMob extends Enemy {
 
         batch.draw(currentFrame, position.x, position.y, 96 * 2, 96 * 2);
 
+    }
+
+    @Override
+    public void move(Vector2 direction, float delta) {
+        // TODO Auto-generated method stub
+        
     }
 
 }
