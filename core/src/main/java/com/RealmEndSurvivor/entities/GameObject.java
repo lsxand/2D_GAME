@@ -6,7 +6,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 
 public abstract class GameObject {
-    
+
     protected Vector2 position;
     Rectangle hitbox;
     boolean onCollision = true;
@@ -29,5 +29,13 @@ public abstract class GameObject {
 
     public void updateHitbox() {
         hitbox.setPosition(position.x, position.y);
+    }
+
+    public float getHitboxWidth() {
+        return hitbox.getWidth();
+    }
+
+    public float getHitboxHeight() {
+        return hitbox.getHeight();
     }
 }

@@ -69,4 +69,14 @@ public abstract class Character extends GameObject implements Movable {
         return super.getPosition();
     }
 
+    @Override
+    public float getHitboxHeight() {
+        return super.getHitboxHeight();
+    }
+
+    @Override
+    public float getHitboxWidth() {
+        return super.getHitboxWidth();
+    }
+
 }

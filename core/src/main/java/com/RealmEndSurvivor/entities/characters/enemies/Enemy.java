@@ -64,7 +64,7 @@ public abstract class Enemy extends Character {
 
     @Override
     protected void attack() {
-        Rectangle attackBox = new Rectangle(getPosition().x + facing * 20, getPosition().y, getWidth(), getHeight());
+        Rectangle attackBox = new Rectangle(getPosition().x + facing * 20, getPosition().y, getHitboxWidth(), getHitboxHeight());
         // if (attackBox.overlaps(target.hitbox)) {
         // target.takeDamage(damage);
         // }
