@@ -1,5 +1,7 @@
 package com.RealmEndSurvivor.entities.characters;
 
+import java.util.List;
+
 import com.RealmEndSurvivor.entities.GameObject;
 import com.RealmEndSurvivor.interfaces.Movable;
 import com.badlogic.gdx.math.Vector2;
@@ -21,11 +23,28 @@ public abstract class Character extends GameObject implements Movable {
         // len : calcule la longueur du vecteur (distance)
         // nor : normalise le vecteur direction mais longeur = 1. (évite que le joueur
         // se déplace plus vite en diagonale)
+
+
+
+        // METTRE DES LOGS POUR VOIR QUELLE CONDITION DÉCONNE!
         if (direction.len() > 0) {
             direction.nor();
-            super.position.x += direction.x * customSpeed * delta;
-            super.position.y += direction.y * customSpeed * delta;
+
+            float newX = position.x + (direction.x * customSpeed * delta);
+            if (!collidesAt(newX, position.y)) {
+                position.x = newX;
+            }
+            
             super.updateHitbox();
+            
+            float newY = position.y + (direction.y * customSpeed * delta);
+            if (!collidesAt(newY, position.x)) {
+                position.y = newY;
+            }
+            super.updateHitbox();
+            
+            // super.position.x += direction.x * customSpeed * delta;
+            // super.position.y += direction.y * customSpeed * delta;
         }
     }
 
@@ -78,11 +97,6 @@ public abstract class Character extends GameObject implements Movable {
     @Override
     public float getHitboxWidth() {
         return super.getHitboxWidth();
-    }
-
-    @Override
-    public boolean collidesWith(GameObject other) {
-        return super.collidesWith(other);
     }
 
     @Override

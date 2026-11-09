@@ -4,6 +4,7 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 
@@ -29,6 +30,7 @@ public class TrashMob extends Enemy {
             idleFrames.add(grid[0][i]);
         }
         super.setIdleAnimation(new Animation<>(0.25f, idleFrames, Animation.PlayMode.LOOP));
+
     }
 
     public TrashMob(State state) {
@@ -78,7 +80,7 @@ public class TrashMob extends Enemy {
     @Override
     public void move(Vector2 direction, float delta) {
         // TODO Auto-generated method stub
-        
+
     }
 
 }

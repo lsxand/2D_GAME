@@ -1,5 +1,6 @@
 package com.RealmEndSurvivor.entities.characters;
 
+import com.RealmEndSurvivor.entities.GameObject;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Texture;
@@ -10,8 +11,8 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Disposable;
 
-public class Player extends Character implements Disposable {     
-    
+public class Player extends Character implements Disposable {
+
     public enum State {
         IDLE, WALK, RUN, ATTACK, SHIELD, DAMAGE, HEAL, DEATH
     }
@@ -33,10 +34,9 @@ public class Player extends Character implements Disposable {
     private Texture sheet;
     private Animation<TextureRegion> idleAnim, walkAnim, runAnim, attackAnim;
     private Animation<TextureRegion> shieldAnim, damageAnim, healAnim, deathAnim;
-        
 
     public Player() {
-        super(0,0, 100f, 100, 30, 50);
+        super(0, 0, 100f, 100, 30, 50);
         this.maxShieldCharges = 3;
         this.shieldCharges = this.maxShieldCharges;
         this.inGrassTimer = 3f;
@@ -48,18 +48,19 @@ public class Player extends Character implements Disposable {
         sheet = new Texture("sprites/player/player_sheet.png");
         sheet.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
         TextureRegion[][] grid = TextureRegion.split(sheet, 96, 96);
-        
-        idleAnim   = createAnimation(grid[0], 6, 0.25f, Animation.PlayMode.LOOP);
-        walkAnim   = createAnimation(grid[1], 8, 0.10f, Animation.PlayMode.LOOP);
-        runAnim    = createAnimation(grid[2], 8, 0.07f, Animation.PlayMode.LOOP);
+
+        idleAnim = createAnimation(grid[0], 6, 0.25f, Animation.PlayMode.LOOP);
+        walkAnim = createAnimation(grid[1], 8, 0.10f, Animation.PlayMode.LOOP);
+        runAnim = createAnimation(grid[2], 8, 0.07f, Animation.PlayMode.LOOP);
         attackAnim = createAnimation(grid[3], 7, 0.05f, Animation.PlayMode.NORMAL);
         shieldAnim = createAnimation(grid[4], 4, 0.10f, Animation.PlayMode.NORMAL);
         damageAnim = createAnimation(grid[5], 4, 0.10f, Animation.PlayMode.NORMAL);
-        healAnim   = createAnimation(grid[6], 5, 0.10f, Animation.PlayMode.NORMAL);
-        deathAnim  = createAnimation(grid[7], 8, 0.12f, Animation.PlayMode.NORMAL);
+        healAnim = createAnimation(grid[6], 5, 0.10f, Animation.PlayMode.NORMAL);
+        deathAnim = createAnimation(grid[7], 8, 0.12f, Animation.PlayMode.NORMAL);
     }
 
-    private Animation<TextureRegion> createAnimation(TextureRegion[] row, int frameCount, float frameDuration, Animation.PlayMode mode) {
+    private Animation<TextureRegion> createAnimation(TextureRegion[] row, int frameCount, float frameDuration,
+            Animation.PlayMode mode) {
         Array<TextureRegion> frames = new Array<>();
         for (int i = 0; i < frameCount; i++) {
             frames.add(row[i]);
@@ -73,8 +74,10 @@ public class Player extends Character implements Disposable {
             return;
         }
 
-        // Interdiction de tout mouvement ou nouvelle action jusqu'à la fin de l'animation (attaque, dégât, soin).
-        if (currentState == State.ATTACK || currentState == State.SHIELD || currentState == State.DAMAGE || currentState == State.HEAL) {
+        // Interdiction de tout mouvement ou nouvelle action jusqu'à la fin de
+        // l'animation (attaque, dégât, soin).
+        if (currentState == State.ATTACK || currentState == State.SHIELD || currentState == State.DAMAGE
+                || currentState == State.HEAL) {
             stateTime += delta;
 
             // Dès que l'animation se termine, on libère le joueur en le remettant en IDLE
@@ -131,7 +134,6 @@ public class Player extends Character implements Disposable {
             newState = State.HEAL;
         }
 
-
         // Gestion des transitions d'état
         if (currentState != newState) {
             currentState = newState;
@@ -143,53 +145,97 @@ public class Player extends Character implements Disposable {
 
     private boolean isAnimationFinished() {
         switch (currentState) {
-            case ATTACK: return attackAnim.isAnimationFinished(stateTime);
-            case DAMAGE: return damageAnim.isAnimationFinished(stateTime);
-            case HEAL:   return healAnim.isAnimationFinished(stateTime);
-            case DEATH:  return deathAnim.isAnimationFinished(stateTime);
-            case SHIELD:  return shieldAnim.isAnimationFinished(stateTime);
-            default:     return false;
+            case ATTACK:
+                return attackAnim.isAnimationFinished(stateTime);
+            case DAMAGE:
+                return damageAnim.isAnimationFinished(stateTime);
+            case HEAL:
+                return healAnim.isAnimationFinished(stateTime);
+            case DEATH:
+                return deathAnim.isAnimationFinished(stateTime);
+            case SHIELD:
+                return shieldAnim.isAnimationFinished(stateTime);
+            default:
+                return false;
         }
     }
 
     @Override
     public void move(Vector2 direction, float speed) {
-        move(direction, speed, Gdx.graphics.getDeltaTime());
+        float delta = Gdx.graphics.getDeltaTime();
+        if (direction.len() > 0) {
+            direction.nor();
+
+            float newX = position.x + (direction.x * speed * delta);
+            if (!collidesAt(newX, position.y)) {
+                position.x = newX;
+            }
+            if (checkCollision()) {
+                position.x -= newX;
+            }
+            super.updateHitbox();
+
+            float newY = position.y + (direction.y * speed * delta);
+            if (!collidesAt(newY, position.x)) {
+                position.y = newY;
+            }
+            if (checkCollision()) {
+                position.y -= newY;
+            }
+            super.updateHitbox();
+        }
     }
-    
-    @Override 
+
+    @Override
     public void attack() {
         // Logique d'attaque
     }
 
     @Override
-    public void render(SpriteBatch batch){
+    public void render(SpriteBatch batch) {
         TextureRegion currentFrame;
 
         switch (currentState) {
-            case WALK:   currentFrame = walkAnim.getKeyFrame(stateTime); break;
-            case RUN:    currentFrame = runAnim.getKeyFrame(stateTime); break;
-            case ATTACK: currentFrame = attackAnim.getKeyFrame(stateTime); break;
-            case SHIELD: currentFrame = shieldAnim.getKeyFrame(stateTime); break;
-            case DAMAGE: currentFrame = damageAnim.getKeyFrame(stateTime); break;
-            case HEAL:   currentFrame = healAnim.getKeyFrame(stateTime); break;
-            case DEATH:  currentFrame = deathAnim.getKeyFrame(stateTime); break;
+            case WALK:
+                currentFrame = walkAnim.getKeyFrame(stateTime);
+                break;
+            case RUN:
+                currentFrame = runAnim.getKeyFrame(stateTime);
+                break;
+            case ATTACK:
+                currentFrame = attackAnim.getKeyFrame(stateTime);
+                break;
+            case SHIELD:
+                currentFrame = shieldAnim.getKeyFrame(stateTime);
+                break;
+            case DAMAGE:
+                currentFrame = damageAnim.getKeyFrame(stateTime);
+                break;
+            case HEAL:
+                currentFrame = healAnim.getKeyFrame(stateTime);
+                break;
+            case DEATH:
+                currentFrame = deathAnim.getKeyFrame(stateTime);
+                break;
             case IDLE:
-            default:     currentFrame = idleAnim.getKeyFrame(stateTime); break;
+            default:
+                currentFrame = idleAnim.getKeyFrame(stateTime);
+                break;
         }
 
-        //Inverser le sprite pour aller à gauche
+        // Inverser le sprite pour aller à gauche
         float drawWidth = facingLeft ? -96 * 2 : 96 * 2;
         float drawX = facingLeft ? position.x + 96 * 2 : position.x;
 
         batch.draw(currentFrame, drawX, position.y, drawWidth, 96 * 2);
     }
 
-    public void dispose(){
+    public void dispose() {
         if (sheet != null) {
             sheet.dispose();
         }
     }
+
     // --- Getters et Setters
     public int getShieldCharges() {
         return shieldCharges;
@@ -217,5 +263,19 @@ public class Player extends Character implements Disposable {
 
     public int getCoinsCollected() {
         return coinsCollected;
+    }
+
+    public boolean checkCollision() {
+        for (GameObject object : allObjectsInstanced) {
+
+            if (object == this)
+                continue;
+
+            if (this.collidesWith(object)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }
