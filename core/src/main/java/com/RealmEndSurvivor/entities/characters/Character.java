@@ -6,9 +6,9 @@ import com.badlogic.gdx.math.Vector2;
 
 public abstract class Character extends GameObject implements Movable {
 
-    protected float speed;
-    protected int hp;
-    protected int maxHp;
+    float speed;
+    int hp;
+    int maxHp;
 
     public Character(float x, float y, float speed, int maxHp, Integer width, Integer height) {
         super(x, y, width, height);
@@ -24,6 +24,7 @@ public abstract class Character extends GameObject implements Movable {
             direction.nor();
             super.position.x += direction.x * customSpeed * delta;
             super.position.y += direction.y * customSpeed * delta;
+            super.updateHitbox();
         }
     }
 

@@ -146,7 +146,7 @@ public class Player extends Character implements Disposable {
             case DAMAGE: return damageAnim.isAnimationFinished(stateTime);
             case HEAL:   return healAnim.isAnimationFinished(stateTime);
             case DEATH:  return deathAnim.isAnimationFinished(stateTime);
-            case SHIELD:  return deathAnim.isAnimationFinished(stateTime);
+            case SHIELD:  return shieldAnim.isAnimationFinished(stateTime);
             default:     return false;
         }
     }
