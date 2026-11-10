@@ -15,9 +15,9 @@ public class GameScreen implements Screen {
 
     private SpriteBatch batch;
     private OrthographicCamera camera;
-
     private GameMap gameMap;
     private GameWorld gameWorld;
+    private GameHud gameHud;
 
     private Box2DDebugRenderer debugRenderer;
 
@@ -35,14 +35,12 @@ public class GameScreen implements Screen {
         camera = new OrthographicCamera();
         camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
         
-        camera.zoom = 3f; // Exemple : Légèrement dézoomé pour voir plus grand
+        camera.zoom = 1f; // Exemple : Légèrement dézoomé pour voir plus grand
         camera.position.set(WORLD_WIDTH / 2f, WORLD_HEIGHT / 2f, 0);
 
         gameMap = new GameMap();
         gameWorld = new GameWorld(gameMap.getMap());
-
-        // 3. Initialiser le SpriteBatch et la texture du personnage
-        batch = new SpriteBatch();
+        gameHud = new GameHud(batch, gameWorld.getPlayer());
 
         debugRenderer = new Box2DDebugRenderer();
     }
@@ -67,9 +65,10 @@ public class GameScreen implements Screen {
 
             // 1. Mettre à jour la logique du monde (physique + joueur)
             gameWorld.update(delta);
+            gameMap.updateCoughingLayerVisibility(gameWorld.getPlayer());
 
             // 2. Faire suivre la caméra par le joueur (en utilisant ton code de clamp avec gameMap.getWidth/Height)
-            // updateCamera(gameWorld.getPlayer().getX(), gameWorld.getPlayer().getY());
+            updateCamera(gameWorld.getPlayer().getPosition().x, gameWorld.getPlayer().getPosition().y);
             handleCameraMovement();
             camera.update();
 
@@ -84,6 +83,10 @@ public class GameScreen implements Screen {
 
             // --- ÉTAPE 5 : Affichage des lignes de collision Box2D (pour tester) ---
             debugRenderer.render(gameWorld.getWorld(), camera.combined);
+
+            // --- ÉTAPE 6 : Affichage du HUD par-dessus le jeu ---
+            gameHud.update(gameWorld.getPlayer());
+            gameHud.render();
         }
 
     @Override
@@ -91,6 +94,9 @@ public class GameScreen implements Screen {
         camera.viewportWidth = width;
         camera.viewportHeight = height;
         camera.update();
+        if (gameHud != null) {
+            gameHud.resize(width, height);
+        }
     }
 
     @Override
@@ -112,7 +118,16 @@ public class GameScreen implements Screen {
     public void dispose() {
         gameMap.dispose();
         gameWorld.dispose();
+        gameHud.dispose();
         batch.dispose();
         debugRenderer.dispose();
+    }
+
+    private void updateCamera(float x, float y) {
+        camera.position.set(
+            x + gameWorld.getPlayer().getHitboxWidth() / 2f,
+            y + gameWorld.getPlayer().getHitboxHeight() / 2f,
+            camera.position.z
+        );
     }
 }
