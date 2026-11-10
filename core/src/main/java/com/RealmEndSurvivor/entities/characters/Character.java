@@ -6,9 +6,9 @@ import com.badlogic.gdx.math.Vector2;
 
 public abstract class Character extends GameObject implements Movable {
 
-    float speed;
-    int hp;
-    int maxHp;
+    private float speed;
+    private int hp;
+    private int maxHp;
 
     public Character(float x, float y, float speed, int maxHp, Integer width, Integer height) {
         super(x, y, width, height);
@@ -50,10 +50,7 @@ public abstract class Character extends GameObject implements Movable {
     protected abstract void attack();
 
     public boolean isAlive() {
-        if (hp <= 0) {
-            return false;
-        }
-        return true;
+        return hp > 0;
     }
 
     public int getHp() {

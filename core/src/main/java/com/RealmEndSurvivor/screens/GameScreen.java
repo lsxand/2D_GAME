@@ -130,4 +130,5 @@ public class GameScreen implements Screen {
             camera.position.z
         );
     }
+
 }
