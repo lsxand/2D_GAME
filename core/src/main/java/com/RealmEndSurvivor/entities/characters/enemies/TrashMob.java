@@ -4,7 +4,6 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 
@@ -16,7 +15,6 @@ public class TrashMob extends Enemy {
 
     State currenState = State.IDLE;
     boolean facingLeft = false;
-    final float scale = 0.7f;
 
     public TrashMob() {
         super(50, 50, 50f, 40, 5, 30, 80);
@@ -29,12 +27,16 @@ public class TrashMob extends Enemy {
         for (int i = 0; i < 8; i++) {
             idleFrames.add(grid[0][i]);
         }
+
+        // super.hitbox.set(position.x / 2f - this.hitbox.width/2f ,position.y /2f - this.hitbox.height);
+
+
         super.setIdleAnimation(new Animation<>(0.25f, idleFrames, Animation.PlayMode.LOOP));
 
     }
 
     public TrashMob(State state) {
-        super(50, 50, 50f, 40, 5, 128, 128);
+        super(50, 50, 50f, 40, 5, 30, 80);
         currenState = state;
 
         // Découpe des sprites

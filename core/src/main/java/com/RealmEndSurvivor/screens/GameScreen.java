@@ -63,7 +63,9 @@ public class GameScreen implements Screen {
                 switch (object.getCollisionType()) {
 
                     case ENEMY:
-                        System.out.println("Player position: " + player.getPosition());
+                        player.takeDamage(10);
+                        System.out.println("Player life: " + player.getHp());
+
                         break;
 
                     case MAP_OBJECT:

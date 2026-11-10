@@ -1,7 +1,6 @@
 
 package com.RealmEndSurvivor.entities;
 
-import java.lang.reflect.Array;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -29,6 +28,7 @@ public abstract class GameObject {
         this.position = new Vector2(x, y);
         this.hitbox = new Rectangle(position.x, position.y, width, height);
         allObjectsInstanced.add(this);
+        updateHitbox();
 
     }
 
@@ -36,6 +36,7 @@ public abstract class GameObject {
         this.position = new Vector2(x, y);
         this.onCollision = false;
         allObjectsInstanced.add(this);
+        updateHitbox();
     }
 
     public Vector2 getPosition() {
@@ -62,7 +63,6 @@ public abstract class GameObject {
                 && this.hitbox.overlaps(other.hitbox);
     }
 
-
     public boolean collidesAt(float x, float y) {
         Rectangle futureHitbox = new Rectangle(
                 x,
@@ -87,10 +87,6 @@ public abstract class GameObject {
 
     public void setCollisionType(CollisionType collisionType) {
         this.collisionType = collisionType;
-    }
-
-    public void updatePosition(Vector2 position) {
-        this.position.set(position);
     }
 
     public void setPosition(Vector2 position) {

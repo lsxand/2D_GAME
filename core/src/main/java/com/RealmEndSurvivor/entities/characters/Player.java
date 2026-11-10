@@ -20,6 +20,9 @@ public class Player extends Character implements Disposable {
     private State currentState = State.IDLE;
     private float stateTime = 0f;
     private boolean facingLeft = false;
+    private static final float SCALE = 2f;
+    private static final float FRAME_SIZE = 96f * SCALE; // 192
+    private static final float FEET_OFFSET_Y = 30f;
 
     private final Vector2 direction = new Vector2();
 
@@ -36,7 +39,7 @@ public class Player extends Character implements Disposable {
     private Animation<TextureRegion> shieldAnim, damageAnim, healAnim, deathAnim;
 
     public Player() {
-        super(0, 0, 100f, 100, 30, 50);
+        super(0, 0, 100f, 100, 35, 60);
         this.maxShieldCharges = 3;
         this.shieldCharges = this.maxShieldCharges;
         this.inGrassTimer = 3f;
@@ -223,11 +226,15 @@ public class Player extends Character implements Disposable {
                 break;
         }
 
-        // Inverser le sprite pour aller à gauche
-        float drawWidth = facingLeft ? -96 * 2 : 96 * 2;
-        float drawX = facingLeft ? position.x + 96 * 2 : position.x;
+        float spriteX = position.x + getHitboxWidth() / 2f - FRAME_SIZE / 2f;
+        float spriteY = position.y - FEET_OFFSET_Y;
 
-        batch.draw(currentFrame, drawX, position.y, drawWidth, 96 * 2);
+        if (facingLeft) {
+            batch.draw(currentFrame, spriteX + FRAME_SIZE, spriteY, -FRAME_SIZE, FRAME_SIZE);
+        } else {
+            batch.draw(currentFrame, spriteX, spriteY, FRAME_SIZE, FRAME_SIZE);
+        }
+
     }
 
     public void dispose() {
