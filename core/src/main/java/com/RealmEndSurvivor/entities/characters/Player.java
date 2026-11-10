@@ -419,4 +419,17 @@ public class Player extends Character implements Disposable {
         return coinsCollected;
     }
 
+    public boolean checkCollision() {
+        for (GameObject object : allObjectsInstanced) {
+
+            if (object == this)
+                continue;
+
+            if (this.collidesWith(object)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
 }
