@@ -79,7 +79,7 @@
             // --- TEST ---
             if (Gdx.input.isKeyJustPressed(Input.Keys.K)) {
                 takeDamage(10);
-                Gdx.app.log("Player", "HP: " + getHp() + " | Potions: " + getNbPotions());
+                Gdx.app.log("Player", "HP: " + getHp() + "Shield: " + getShieldHp() + "| Potions: " + getNbPotions());
             }
 
 
@@ -183,7 +183,7 @@
             // Logique d'attaque
         }
 
-        // -- Soin --
+        // -- Heal --
         private boolean usePotion() {
             if (nbPotions <= 0 || !isAlive() || getHp() >= getMaxHp()) {
                 return false;
@@ -205,6 +205,30 @@
 
         private void lowerShield() {
             shieldRaised = false;
+        }
+
+        // -- Damage --
+        @Override 
+        public void takeDamage(int amount) {
+            if (!isAlive()) {
+                return;
+            } else if (shieldRaised) {
+                shieldHp -= amount;
+                shieldHp = Math.max(0, shieldHp);
+                if (shieldHp <= 0) {
+                    lowerShield();
+                    // Test
+                    Gdx.app.log("Player", "Bouclier cassé");
+                }
+            } else {
+                super.takeDamage(amount);
+                if (!isAlive()){
+                    currentState = State.DEATH;
+                } else {
+                    currentState = State.DAMAGE;
+                }
+                stateTime = 0f;
+            }
         }
 
         @Override
