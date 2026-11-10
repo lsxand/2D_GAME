@@ -3,7 +3,10 @@ package com.RealmEndSurvivor;
 import com.RealmEndSurvivor.screens.GameScreen;
 import com.badlogic.gdx.Game;
 
-/** {@link com.badlogic.gdx.ApplicationListener} implementation shared by all platforms. */
+/**
+ * {@link com.badlogic.gdx.ApplicationListener} implementation shared by all
+ * platforms.
+ */
 public class MainGame extends Game {
     @Override
     public void create() {
@@ -15,9 +18,7 @@ public class MainGame extends Game {
         super.dispose();
     }
 
-
     public void test() {
-
 
     }
 }
