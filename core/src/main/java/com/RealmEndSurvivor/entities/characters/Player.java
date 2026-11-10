@@ -16,6 +16,7 @@ import com.badlogic.gdx.physics.box2d.PolygonShape;
 import com.badlogic.gdx.physics.box2d.World;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Disposable;
+import com.RealmEndSurvivor.entities.GameObject;
 
 public class Player extends Character implements Disposable {
 
@@ -162,12 +163,14 @@ public class Player extends Character implements Disposable {
     }
 
     private void updateDeath(float delta) {
+        body.setLinearVelocity(0f, 0f);
         stateTime += delta;
     }
 
     // Le bouclier reste levé tant que V est maintenu.
     // On le baisse au relâchement, ou quand takeDamage() l'a cassé.
     private void updateShield(float delta) {
+        body.setLinearVelocity(0f, 0f);
         stateTime += delta;
         if (!Gdx.input.isKeyPressed(Input.Keys.V) || !shieldRaised) {
             lowerShield();
@@ -177,6 +180,7 @@ public class Player extends Character implements Disposable {
 
     // Attaque, dégât et soin bloquent le joueur jusqu'à la fin de leur animation
     private void updateLockedAction(float delta) {
+        body.setLinearVelocity(0f, 0f);
         stateTime += delta;
         if (isAnimationFinished()) {
             changeState(State.IDLE);
@@ -186,13 +190,17 @@ public class Player extends Character implements Disposable {
     private void updateFreeState(float delta) {
         State state = handleMovement(delta);
         state = handleActionInput(state);
+        if (state == State.ATTACK || state == State.SHIELD || state == State.DAMAGE
+                || state == State.HEAL || state == State.DEATH) {
+            body.setLinearVelocity(0f, 0f);
+        }
         applyStateTransition(state, delta);
     }
 
     /**
      * Lit les touches de direction et déplace le joueur.
-     * La normalisation de la direction (vitesse identique en diagonale) est faite
-     * dans Character.move().
+     * La vitesse est appliquée au corps Box2D pour que ses collisions avec les murs
+     * soient résolues par le moteur physique.
      *
      * @return RUN ou WALK si le joueur bouge, IDLE sinon
      */
@@ -215,12 +223,16 @@ public class Player extends Character implements Disposable {
         }
 
         boolean isMoving = !direction.isZero();
+        float currentSpeed = getSpeed();
         if (isMoving) {
             boolean isRunning = Gdx.input.isKeyPressed(Input.Keys.SHIFT_LEFT);
-            float currentSpeed = isRunning ? getSpeed() * RUN_SPEED_MULTIPLIER : getSpeed();
+            if (isRunning) {
+                currentSpeed *= RUN_SPEED_MULTIPLIER;
+            }
             move(direction, currentSpeed, delta);
             return isRunning ? State.RUN : State.WALK;
         }
+        move(direction, currentSpeed, delta);
         return State.IDLE;
     }
 
@@ -273,7 +285,12 @@ public class Player extends Character implements Disposable {
     // Requis par l'interface Movable. Le joueur utilise la version avec delta.
     @Override
     public void move(Vector2 direction, float delta) {
-        setMovementVelocity(direction, delta);
+        move(direction, getSpeed(), delta);
+    }
+
+    @Override
+    public void move(Vector2 direction, float customSpeed, float delta) {
+        setMovementVelocity(direction, customSpeed);
     }
 
     private void setMovementVelocity(Vector2 movement, float movementSpeed) {

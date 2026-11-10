@@ -34,10 +34,10 @@
         },
         "assets/map/map.tmx": {
             "scale": 0.33,
-            "selectedLayer": 8,
+            "selectedLayer": 6,
             "viewCenter": {
-                "x": 1968.181818181818,
-                "y": 1309.090909090909
+                "x": 1871.212121212121,
+                "y": 803.0303030303029
             }
         },
         "assets/map/sol.tsx": {
