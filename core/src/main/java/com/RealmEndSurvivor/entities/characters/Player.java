@@ -45,9 +45,6 @@ public class Player extends Character implements Disposable {
     private State currentState = State.IDLE;
     private float stateTime = 0f;
     private boolean facingLeft = false;
-    // private static final float SCALE = 2f;
-    // private static final float FRAME_SIZE = 96f * SCALE; // 192
-    // private static final float FEET_OFFSET_Y = 30f;
 
     // Réutilisé à chaque frame pour éviter de créer un nouveau Vector2 60 fois par
     // seconde

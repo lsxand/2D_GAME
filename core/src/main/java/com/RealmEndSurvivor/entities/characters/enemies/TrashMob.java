@@ -10,8 +10,13 @@ import com.badlogic.gdx.utils.Array;
 public class TrashMob extends Enemy {
 
     enum State {
-        IDLE, RUN, ATTACK, DIE, TAKE_DAMAGE
+        IDLE, RUN, ATTACK, DAMAGE, DEATH
     }
+
+    static final int FRAME_SIZE = 96;
+    static final float SCALE = 2f;
+    static final float DRAW_SIZE = 128f * SCALE; // 192
+    static final float FEET_OFFSET_Y = 30f;
 
     State currenState = State.IDLE;
     boolean facingLeft = false;
@@ -20,18 +25,14 @@ public class TrashMob extends Enemy {
         super(50, 50, 50f, 40, 5, 30, 80);
         // Découpe des sprites
         Texture sheet = new Texture("sprites/zombie/zombie_latest.png");
-        TextureRegion[][] grid = TextureRegion.split(sheet, 128, 128);
         sheet.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
+        TextureRegion[][] grid = TextureRegion.split(sheet, FRAME_SIZE, FRAME_SIZE);
 
-        Array<TextureRegion> idleFrames = new Array<>();
-        for (int i = 0; i < 8; i++) {
-            idleFrames.add(grid[0][i]);
-        }
-
-        // super.hitbox.set(position.x / 2f - this.hitbox.width/2f ,position.y /2f - this.hitbox.height);
-
-
-        super.setIdleAnimation(new Animation<>(0.25f, idleFrames, Animation.PlayMode.LOOP));
+        animations.put(State.IDLE, createAnimation(grid[0], 6, 0.25f, Animation.PlayMode.LOOP));
+        animations.put(State.RUN, createAnimation(grid[2], 8, 0.07f, Animation.PlayMode.LOOP));
+        animations.put(State.ATTACK, createAnimation(grid[3], 7, 0.05f, Animation.PlayMode.NORMAL));
+        animations.put(State.DAMAGE, createAnimation(grid[5], 4, 0.10f, Animation.PlayMode.NORMAL));
+        animations.put(State.DEATH, createAnimation(grid[7], 8, 0.12f, Animation.PlayMode.NORMAL));
 
     }
 
@@ -41,14 +42,32 @@ public class TrashMob extends Enemy {
 
         // Découpe des sprites
         Texture sheet = new Texture("sprites/zombie/zombie_latest.png");
-        TextureRegion[][] grid = TextureRegion.split(sheet, 128, 128);
         sheet.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
+        TextureRegion[][] grid = TextureRegion.split(sheet, FRAME_SIZE, FRAME_SIZE);
 
-        Array<TextureRegion> idleFrames = new Array<>();
-        for (int i = 0; i < 8; i++) {
-            idleFrames.add(grid[0][i]);
+        super.animations.put(State.IDLE, createAnimation(grid[0], 6, 0.25f, Animation.PlayMode.LOOP));
+        super.animations.put(State.RUN, createAnimation(grid[2], 8, 0.07f, Animation.PlayMode.LOOP));
+        super.animations.put(State.ATTACK, createAnimation(grid[3], 7, 0.05f, Animation.PlayMode.NORMAL));
+        super.animations.put(State.DAMAGE, createAnimation(grid[5], 4, 0.10f, Animation.PlayMode.NORMAL));
+        super.animations.put(State.DEATH, createAnimation(grid[7], 8, 0.12f, Animation.PlayMode.NORMAL));
+    }
+
+    /**
+     * Construit une animation à partir d'une ligne de la spritesheet.
+     *
+     * @param row           ligne de la spritesheet
+     * @param frameCount    nombre de frames utilisées dans la ligne
+     * @param frameDuration durée d'une frame, en secondes
+     * @param mode          LOOP pour les animations continues, NORMAL pour les
+     *                      actions ponctuelles
+     */
+    private Animation<TextureRegion> createAnimation(TextureRegion[] row, int frameCount, float frameDuration,
+            Animation.PlayMode mode) {
+        Array<TextureRegion> frames = new Array<>();
+        for (int i = 0; i < frameCount; i++) {
+            frames.add(row[i]);
         }
-        super.setIdleAnimation(new Animation<>(0.25f, idleFrames, Animation.PlayMode.LOOP));
+        return new Animation<>(frameDuration, frames, mode);
     }
 
     // GET et SET state attribut

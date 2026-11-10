@@ -1,5 +1,8 @@
 package com.RealmEndSurvivor.entities.characters.enemies;
 
+import java.lang.Thread.State;
+import java.util.EnumMap;
+
 import com.RealmEndSurvivor.entities.characters.Character;
 import com.RealmEndSurvivor.entities.characters.Player;
 import com.badlogic.gdx.graphics.Texture;
@@ -18,12 +21,8 @@ public abstract class Enemy extends Character {
     float stateTime = 0f;
     // private Rectangle hitbox;
 
-    
-    Animation<TextureRegion> idleAnimation;
-    Animation<TextureRegion> runAnimation;
-    Animation<TextureRegion> attackAnimation;
-    Animation<TextureRegion> dieAnimation;
-    Animation<TextureRegion> takeDamageAnimation;
+    protected  final EnumMap<State, Animation<TextureRegion>> animations = new EnumMap<>(State.class);
+
 
     // Constructeur par défaut
     public Enemy(float x, float y, float speed, int maxHp, Integer damage, Integer width,
@@ -32,19 +31,6 @@ public abstract class Enemy extends Character {
         this.damage = damage;
         super.setCollisionType(CollisionType.ENEMY);
 
-
-        // this.cooldown = cooldown;
-        // this.hitbox = new Rectangle(x, y, width, height);
-
-    }
-
-    // Second constructeur
-    public Enemy(float x, float y, float speed, int hp, int maxHp, Integer damage, Integer rangeAttack,
-            Integer width,
-            Integer height) {
-        super(x, y, speed, maxHp, width, height);
-        this.damage = damage;
-        this.rangeAttack = rangeAttack;
 
         // this.cooldown = cooldown;
         // this.hitbox = new Rectangle(x, y, width, height);
@@ -87,19 +73,5 @@ public abstract class Enemy extends Character {
     // return hitbox;
     // }
 
-    public void setIdleAnimation(Animation<TextureRegion> idleAnimation) {
-        this.idleAnimation = idleAnimation;
-    }
 
-    public void setAttackAnimation(Animation<TextureRegion> attackAnimation) {
-        this.attackAnimation = attackAnimation;
-    }
-
-    public void setRunAnimation(Animation<TextureRegion> runAnimation) {
-        this.runAnimation = runAnimation;
-    }
-
-    public void setDieAnimation(Animation<TextureRegion> dieAnimation) {
-        this.dieAnimation = dieAnimation;
-    }
 }
