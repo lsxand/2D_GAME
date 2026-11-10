@@ -2,6 +2,7 @@ package com.RealmEndSurvivor.entities.characters;
 
 import java.util.EnumMap;
 
+import com.RealmEndSurvivor.world.B2DWorldCreator;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Texture;
@@ -9,6 +10,9 @@ import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.physics.box2d.Body;
+import com.badlogic.gdx.physics.box2d.BodyDef;
+import com.badlogic.gdx.physics.box2d.PolygonShape;
 import com.badlogic.gdx.physics.box2d.World;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Disposable;
@@ -56,6 +60,7 @@ public class Player extends Character implements Disposable {
     private boolean isCoughing;
     private int activeWeaponIndex;
     private int coinsCollected;
+    private final Body body;
 
     // --- Animations ---
     private Texture sheet;
@@ -70,7 +75,23 @@ public class Player extends Character implements Disposable {
         this.isCoughing = false;
         this.activeWeaponIndex = 0;
         this.coinsCollected = 0;
-        super.setCollisionType(CollisionType.PLAYER);
+        BodyDef bodyDef = new BodyDef();
+        bodyDef.type = BodyDef.BodyType.DynamicBody;
+        bodyDef.position.set(
+                (startX + getHitboxWidth() / 2f) / B2DWorldCreator.PIXELS_PER_METER,
+                (startY + getHitboxHeight() / 2f) / B2DWorldCreator.PIXELS_PER_METER
+        );
+        bodyDef.fixedRotation = true;
+        body = world.createBody(bodyDef);
+
+        PolygonShape bodyShape = new PolygonShape();
+        bodyShape.setAsBox(
+                getHitboxWidth() / 2f / B2DWorldCreator.PIXELS_PER_METER,
+                getHitboxHeight() / 2f / B2DWorldCreator.PIXELS_PER_METER
+        );
+        body.createFixture(bodyShape, 1f);
+        bodyShape.dispose();
+        body.setUserData(this);
 
         sheet = new Texture("sprites/player/player_sheet.png");
         sheet.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
@@ -251,8 +272,28 @@ public class Player extends Character implements Disposable {
 
     // Requis par l'interface Movable. Le joueur utilise la version avec delta.
     @Override
-    public void move(Vector2 direction, float speed) {
-        move(direction, speed, Gdx.graphics.getDeltaTime());
+    public void move(Vector2 direction, float delta) {
+        setMovementVelocity(direction, delta);
+    }
+
+    private void setMovementVelocity(Vector2 movement, float movementSpeed) {
+        if (movement.isZero()) {
+            body.setLinearVelocity(0f, 0f);
+            return;
+        }
+
+        Vector2 velocity = movement.cpy().nor().scl(
+                movementSpeed / B2DWorldCreator.PIXELS_PER_METER
+        );
+        body.setLinearVelocity(velocity);
+    }
+
+    public void syncPositionFromPhysics() {
+        position.set(
+                body.getPosition().x * B2DWorldCreator.PIXELS_PER_METER - getHitboxWidth() / 2f,
+                body.getPosition().y * B2DWorldCreator.PIXELS_PER_METER - getHitboxHeight() / 2f
+        );
+        updateHitbox();
     }
 
     @Override

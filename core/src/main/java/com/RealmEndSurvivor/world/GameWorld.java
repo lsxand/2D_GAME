@@ -27,7 +27,7 @@ public class GameWorld {
         // Fait avancer la physique Box2D
         player.update(delta);
         world.step(delta, 6, 2);
-        player.syncPositionFromPhysics();
+        // player.syncPositionFromPhysics();
     }
 
     public World getWorld() {

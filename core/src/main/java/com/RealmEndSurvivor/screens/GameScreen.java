@@ -17,7 +17,7 @@ public class GameScreen implements Screen {
     private OrthographicCamera camera;
     private GameMap gameMap;
     private GameWorld gameWorld;
-    private GameHud gameHud;
+    // private GameHud gameHud;
 
     private Box2DDebugRenderer debugRenderer;
 
@@ -40,7 +40,7 @@ public class GameScreen implements Screen {
 
         gameMap = new GameMap();
         gameWorld = new GameWorld(gameMap.getMap());
-        gameHud = new GameHud(batch, gameWorld.getPlayer());
+        // gameHud = new GameHud(batch, gameWorld.getPlayer());
 
         debugRenderer = new Box2DDebugRenderer();
     }
@@ -84,9 +84,9 @@ public class GameScreen implements Screen {
             // --- ÉTAPE 5 : Affichage des lignes de collision Box2D (pour tester) ---
             debugRenderer.render(gameWorld.getWorld(), camera.combined);
 
-            // --- ÉTAPE 6 : Affichage du HUD par-dessus le jeu ---
-            gameHud.update(gameWorld.getPlayer());
-            gameHud.render();
+            // // --- ÉTAPE 6 : Affichage du HUD par-dessus le jeu ---
+            // gameHud.update(gameWorld.getPlayer());
+            // gameHud.render();
         }
 
     @Override
@@ -94,9 +94,9 @@ public class GameScreen implements Screen {
         camera.viewportWidth = width;
         camera.viewportHeight = height;
         camera.update();
-        if (gameHud != null) {
-            gameHud.resize(width, height);
-        }
+        // if (gameHud != null) {
+        //     gameHud.resize(width, height);
+        // }
     }
 
     @Override
@@ -118,7 +118,7 @@ public class GameScreen implements Screen {
     public void dispose() {
         gameMap.dispose();
         gameWorld.dispose();
-        gameHud.dispose();
+        // gameHud.dispose();
         batch.dispose();
         debugRenderer.dispose();
     }
