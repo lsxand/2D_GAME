@@ -6,9 +6,9 @@ import com.badlogic.gdx.math.Vector2;
 
 public abstract class Character extends GameObject implements Movable {
 
-    float speed;
-    int hp;
-    int maxHp;
+    private float speed;
+    private int hp;
+    private int maxHp;
 
     public Character(float x, float y, float speed, int maxHp, Integer width, Integer height) {
         super(x, y, width, height);
@@ -19,9 +19,7 @@ public abstract class Character extends GameObject implements Movable {
 
     public void move(Vector2 direction, float customSpeed, float delta) {
         // len : calcule la longueur du vecteur (distance)
-        // nor : normalise le vecteur direction mais longeur = 1. (évite que le joueur
-        // se déplace plus vite en diagonale)
-
+        // nor : normalise le vecteur direction mais longeur = 1. (évite que le joueur se déplace plus vite en diagonale)
         if (direction.len() > 0) {
             direction.nor();
 
@@ -59,10 +57,7 @@ public abstract class Character extends GameObject implements Movable {
     protected abstract void attack();
 
     public boolean isAlive() {
-        if (hp <= 0) {
-            return false;
-        }
-        return true;
+        return hp > 0;
     }
 
     public int getHp() {
@@ -86,16 +81,6 @@ public abstract class Character extends GameObject implements Movable {
     @Override
     public float getHitboxWidth() {
         return super.getHitboxWidth();
-    }
-
-    @Override
-    public CollisionType getCollisionType() {
-        return super.getCollisionType();
-    }
-
-    @Override
-    public void setCollisionType(CollisionType collisionType) {
-        super.setCollisionType(collisionType);
     }
 
 }

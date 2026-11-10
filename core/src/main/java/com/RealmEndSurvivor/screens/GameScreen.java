@@ -34,7 +34,7 @@ public class GameScreen implements Screen {
     public void show() {
         batchPlayer = new SpriteBatch();
         batchZombie = new SpriteBatch();
-        player = new Player();
+        // player = new Player();
         zombie = new TrashMob();
     }
 
