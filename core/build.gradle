@@ -1,3 +1,5 @@
+apply plugin: 'jacoco'   
+
 [compileJava, compileTestJava]*.options*.encoding = 'UTF-8'
 eclipse.project.name = appName + '-core'
 
@@ -11,14 +13,14 @@ dependencies {
     implementation "io.github.berstanio:gdx-svmhelper-annotations:$graalHelperVersion"
   }
 
-  // Tests automatisés 
+  // Tests automatisés
   testImplementation platform('org.junit:junit-bom:5.11.3')
   testImplementation 'org.junit.jupiter:junit-jupiter'
   testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 
   testImplementation "com.badlogicgames.gdx:gdx-backend-headless:$gdxVersion"
   testImplementation "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop"
-  testImplementation "com.badlogicgames.gdx:gdx-box2d-platform:$gdxVersion:natives-desktop"  
+  testImplementation "com.badlogicgames.gdx:gdx-box2d-platform:$gdxVersion:natives-desktop"
   testImplementation 'org.mockito:mockito-core:5.14.2'
 }
 
@@ -26,17 +28,28 @@ jar {
   duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
 
-// pour que "sprites/player/..." soit trouvé
+// Les tests trouvent les fichiers de assets/ (sprites/player/...)
 sourceSets {
-    test {
-        resources {
-            srcDirs += rootProject.file('assets')
-        }
+  test {
+    resources {
+      srcDirs += rootProject.file('assets')
     }
+  }
 }
 
 test {
-    useJUnitPlatform()
-    workingDir = rootProject.file('assets')   
+  useJUnitPlatform()
+  finalizedBy jacocoTestReport   // Rapport de couverture après les tests
 }
 
+// Couverture de code
+jacoco {
+  toolVersion = "0.8.13"
+}
+
+jacocoTestReport {
+  dependsOn test
+  reports {
+    html.required = true
+  }
+}
