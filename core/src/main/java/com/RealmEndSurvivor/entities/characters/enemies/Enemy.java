@@ -12,6 +12,10 @@ import com.badlogic.gdx.math.Rectangle;
 
 public abstract class Enemy extends Character {
 
+    enum State {
+        IDLE, RUN, ATTACK, DAMAGE, DEATH
+    }
+
     Player target = null;
     float rangeAttack = 50f;
     float cooldown;
@@ -21,8 +25,7 @@ public abstract class Enemy extends Character {
     float stateTime = 0f;
     // private Rectangle hitbox;
 
-    protected  final EnumMap<State, Animation<TextureRegion>> animations = new EnumMap<>(State.class);
-
+    protected final EnumMap<State, Animation<TextureRegion>> animations = new EnumMap<>(State.class);
 
     // Constructeur par défaut
     public Enemy(float x, float y, float speed, int maxHp, Integer damage, Integer width,
@@ -30,7 +33,6 @@ public abstract class Enemy extends Character {
         super(x, y, speed, maxHp, width, height);
         this.damage = damage;
         super.setCollisionType(CollisionType.ENEMY);
-
 
         // this.cooldown = cooldown;
         // this.hitbox = new Rectangle(x, y, width, height);
@@ -52,7 +54,8 @@ public abstract class Enemy extends Character {
 
     @Override
     protected void attack() {
-        Rectangle attackBox = new Rectangle(getPosition().x + facing * 20, getPosition().y, getHitboxWidth(), getHitboxHeight());
+        Rectangle attackBox = new Rectangle(getPosition().x + facing * 20, getPosition().y, getHitboxWidth(),
+                getHitboxHeight());
         // if (attackBox.overlaps(target.hitbox)) {
         // target.takeDamage(damage);
         // }
@@ -72,6 +75,5 @@ public abstract class Enemy extends Character {
     // public Rectangle getHitbox() {
     // return hitbox;
     // }
-
 
 }

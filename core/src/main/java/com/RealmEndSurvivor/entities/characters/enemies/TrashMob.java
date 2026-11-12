@@ -9,9 +9,7 @@ import com.badlogic.gdx.utils.Array;
 
 public class TrashMob extends Enemy {
 
-    enum State {
-        IDLE, RUN, ATTACK, DAMAGE, DEATH
-    }
+
 
     static final int FRAME_SIZE = 96;
     static final float SCALE = 2f;
@@ -86,7 +84,7 @@ public class TrashMob extends Enemy {
 
     @Override
     public void render(SpriteBatch batch) {
-        TextureRegion currentFrame = idleAnimation.getKeyFrame(stateTime);
+        TextureRegion currentFrame = animations.get(currenState).getKeyFrame(stateTime);
 
         if (facingLeft && !currentFrame.isFlipX()) {
             currentFrame.flip(true, false);
