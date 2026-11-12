@@ -21,7 +21,8 @@ import com.RealmEndSurvivor.world.B2DWorldCreator;
 public class Player extends Character implements Disposable {
 
     // -- statistiques --
-    private static final float BASE_SPEED = 100f;
+    // private static final float BASE_SPEED = 100f;
+    private static final float BASE_SPEED = 500f;
     private static final float RUN_SPEED_MULTIPLIER = 2.0f;
     private static final int MAX_HP = 100;
     private static final int HITBOX_WIDTH = 30;
@@ -89,6 +90,7 @@ public class Player extends Character implements Disposable {
                 getHitboxWidth() / 2f / B2DWorldCreator.PIXELS_PER_METER,
                 getHitboxHeight() / 2f / B2DWorldCreator.PIXELS_PER_METER);
         body.createFixture(bodyShape, 1f);
+
         bodyShape.dispose();
         body.setUserData(this);
 

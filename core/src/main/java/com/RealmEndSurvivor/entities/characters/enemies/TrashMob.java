@@ -1,42 +1,54 @@
 package com.RealmEndSurvivor.entities.characters.enemies;
 
+import com.RealmEndSurvivor.world.B2DWorldCreator;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.physics.box2d.BodyDef;
+import com.badlogic.gdx.physics.box2d.World;
 import com.badlogic.gdx.utils.Array;
 
 public class TrashMob extends Enemy {
 
-
-
-    static final int FRAME_SIZE = 96;
+    static final int FRAME_SIZE = 128;
     static final float SCALE = 2f;
     static final float DRAW_SIZE = 128f * SCALE; // 192
     static final float FEET_OFFSET_Y = 30f;
+    static final float START_X = 1500f; // futur Math.random in gameScreen
+    static final float START_Y = 1500f; // futur Math.random in gameScreen
+    private static final int HITBOX_WIDTH = 30;
+    private static final int HITBOX_HEIGHT = 50;
+    private static final int FEET_OFFSET = 15;
 
-    State currenState = State.IDLE;
     boolean facingLeft = false;
 
-    public TrashMob() {
-        super(50, 50, 50f, 40, 5, 30, 80);
+    public TrashMob(World world) {
+        super(START_X, START_Y, 50f, 40, 5, 30, 80);
         // Découpe des sprites
         Texture sheet = new Texture("sprites/zombie/zombie_latest.png");
         sheet.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
         TextureRegion[][] grid = TextureRegion.split(sheet, FRAME_SIZE, FRAME_SIZE);
 
-        animations.put(State.IDLE, createAnimation(grid[0], 6, 0.25f, Animation.PlayMode.LOOP));
-        animations.put(State.RUN, createAnimation(grid[2], 8, 0.07f, Animation.PlayMode.LOOP));
-        animations.put(State.ATTACK, createAnimation(grid[3], 7, 0.05f, Animation.PlayMode.NORMAL));
-        animations.put(State.DAMAGE, createAnimation(grid[5], 4, 0.10f, Animation.PlayMode.NORMAL));
-        animations.put(State.DEATH, createAnimation(grid[7], 8, 0.12f, Animation.PlayMode.NORMAL));
+        animations.put(State.IDLE, createAnimation(grid[0], 8, 0.25f, Animation.PlayMode.LOOP));
+        animations.put(State.RUN, createAnimation(grid[2], 4, 0.07f, Animation.PlayMode.LOOP));
+        animations.put(State.ATTACK, createAnimation(grid[3], 4, 0.05f, Animation.PlayMode.NORMAL));
+        animations.put(State.DAMAGE, createAnimation(grid[4], 4, 0.10f, Animation.PlayMode.NORMAL));
+        animations.put(State.DEATH, createAnimation(grid[5], 8, 0.12f, Animation.PlayMode.NORMAL));
 
+        BodyDef bodyDef = new BodyDef();
+        bodyDef.type = BodyDef.BodyType.DynamicBody;
+        bodyDef.position.set(
+                (START_X + getHitboxWidth() / 2f) / B2DWorldCreator.PIXELS_PER_METER,
+                (START_Y + getHitboxHeight() / 2f) / B2DWorldCreator.PIXELS_PER_METER);
+        bodyDef.fixedRotation = true;
+        body = world.createBody(bodyDef);
     }
 
     public TrashMob(State state) {
         super(50, 50, 50f, 40, 5, 30, 80);
-        currenState = state;
+        super.currentState = state;
 
         // Découpe des sprites
         Texture sheet = new Texture("sprites/zombie/zombie_latest.png");
@@ -70,30 +82,29 @@ public class TrashMob extends Enemy {
 
     // GET et SET state attribut
     public State getState() {
-        return currenState;
+        return currentState;
     }
 
     public void setState(State state) {
-        this.currenState = state;
+        this.currentState = state;
     }
 
-    @Override
-    void update(float delta) {
-
-    }
-
+    /**
+     * Dessine la frame actuelle de l'animation, retournée si le joueur regarde à
+     * gauche.
+     */
     @Override
     public void render(SpriteBatch batch) {
-        TextureRegion currentFrame = animations.get(currenState).getKeyFrame(stateTime);
+        TextureRegion currentFrame = animations.get(currentState).getKeyFrame(stateTime);
 
-        if (facingLeft && !currentFrame.isFlipX()) {
-            currentFrame.flip(true, false);
-        } else if (!facingLeft && currentFrame.isFlipX()) {
-            currentFrame.flip(true, false);
-        }
+        float spriteX = position.x + HITBOX_WIDTH / 2f - DRAW_SIZE / 2f;
+        float spriteY = position.y - FEET_OFFSET * SCALE;
+        // // Une largeur négative dessine le sprite en miroir, de droite à gauche :
+        // // il faut donc décaler le point de départ de la largeur du sprite.
+        float drawWidth = facingLeft ? -DRAW_SIZE : DRAW_SIZE;
+        float drawX = facingLeft ? spriteX + DRAW_SIZE : spriteX;
 
-        batch.draw(currentFrame, position.x, position.y, 96 * 2, 96 * 2);
-
+        batch.draw(currentFrame, spriteX, spriteY);
     }
 
     @Override

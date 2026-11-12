@@ -1,14 +1,14 @@
 package com.RealmEndSurvivor.entities.characters.enemies;
 
-import java.lang.Thread.State;
 import java.util.EnumMap;
 
 import com.RealmEndSurvivor.entities.characters.Character;
 import com.RealmEndSurvivor.entities.characters.Player;
-import com.badlogic.gdx.graphics.Texture;
+import com.RealmEndSurvivor.world.B2DWorldCreator;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.physics.box2d.Body;
 
 public abstract class Enemy extends Character {
 
@@ -16,14 +16,14 @@ public abstract class Enemy extends Character {
         IDLE, RUN, ATTACK, DAMAGE, DEATH
     }
 
-    Player target = null;
-    float rangeAttack = 50f;
-    float cooldown;
-    Integer damage;
-    Integer facing = 1;
-    float detectionRange = 150f;
-    float stateTime = 0f;
-    // private Rectangle hitbox;
+    private Player target;
+    private float rangeAttack = 1f;
+    private Integer damage;
+    private Integer facing = 1;
+
+    protected float stateTime = 0f;
+    protected State currentState = State.RUN;
+    protected Body body;
 
     protected final EnumMap<State, Animation<TextureRegion>> animations = new EnumMap<>(State.class);
 
@@ -33,47 +33,111 @@ public abstract class Enemy extends Character {
         super(x, y, speed, maxHp, width, height);
         this.damage = damage;
         super.setCollisionType(CollisionType.ENEMY);
-
-        // this.cooldown = cooldown;
-        // this.hitbox = new Rectangle(x, y, width, height);
-
     }
 
     // Si le monstre est proche de la cible
     public void onContact() {
+        if (target == null) {
+            return;
+        }
         float dist = getPosition().dst(target.getPosition());
-        if (target == null
-                || !target.isAlive()
+        if (!target.isAlive()
                 || !isAlive()) {
             return;
         }
+
         if (dist <= rangeAttack) {
-            attack(); // Call attack method to inflict damage to the target
+            attack();
+        } else {
+            moveToTarget();
         }
     }
 
     @Override
     protected void attack() {
-        Rectangle attackBox = new Rectangle(getPosition().x + facing * 20, getPosition().y, getHitboxWidth(),
-                getHitboxHeight());
-        // if (attackBox.overlaps(target.hitbox)) {
-        // target.takeDamage(damage);
-        // }
     }
 
-    // GET et SET target attribut
+    // SET target attribut
     public Player getTarget() {
         return target;
     }
 
+    // SET target attribut
     public void setTarget(Player target) {
         this.target = target;
     }
 
-    abstract void update(float delta);
+    public void setDamage(Integer damage) {
+        this.damage = damage;
+    }
 
-    // public Rectangle getHitbox() {
-    // return hitbox;
-    // }
+    /**
+     * Met à jour le joueur selon son état actuel.
+     * Un seul bloc s'exécute par frame : un joueur mort ou en pleine action
+     * ne lit pas les touches de déplacement.
+     *
+     * @param delta temps écoulé depuis la dernière frame, en secondes
+     */
+    public void update(Player player, float delta) {
+        switch (currentState) {
+            case DEATH:
+                updateDeath(delta);
+                break;
+            case ATTACK:
+                break;
+            case DAMAGE:
+                break;
+            case RUN:
+                moveToTarget();
+                break;
+            default:
+                updateFreeState(delta); // IDLE, WALK, RUN
+                break;
+        }
+    }
+
+    private void moveToTarget() {
+        Vector2 direction = target.getPosition().cpy().sub(position);
+        if (direction.len() > rangeAttack) {
+            direction.nor().scl(getSpeed() / B2DWorldCreator.PIXELS_PER_METER);
+            body.setLinearVelocity(direction);
+        } else {
+            body.setLinearVelocity(0f, 0f);
+            attack();
+        }
+    }
+
+    private void updateFreeState(float delta) {
+        if (currentState == State.ATTACK || currentState == State.DAMAGE
+                || currentState == State.DEATH) {
+            body.setLinearVelocity(0f, 0f);
+        }
+        applyStateTransition(currentState, delta);
+    }
+
+    // Nouvel état : l'animation repart du début. Même état : elle continue.
+    private void applyStateTransition(State newState, float delta) {
+        if (currentState != newState) {
+            changeState(newState);
+        } else {
+            stateTime += delta;
+        }
+    }
+
+    private void changeState(State newState) {
+        currentState = newState;
+        stateTime = 0f;
+    }
+
+    private void updateDeath(float delta) {
+        body.setLinearVelocity(0f, 0f);
+        stateTime += delta;
+    }
+
+    public void syncPositionFromPhysics() {
+        position.set(body.getPosition().x * B2DWorldCreator.PIXELS_PER_METER - getHitboxWidth() / 2f,
+                body.getPosition().y * B2DWorldCreator.PIXELS_PER_METER - getHitboxHeight() / 2f);
+        updateHitbox();
+    }
 
 }

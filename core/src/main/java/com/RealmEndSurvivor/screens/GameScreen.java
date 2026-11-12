@@ -3,12 +3,12 @@ package com.RealmEndSurvivor.screens;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.RealmEndSurvivor.entities.characters.enemies.Enemy;
 import com.RealmEndSurvivor.world.GameMap;
 import com.RealmEndSurvivor.world.GameWorld;
 import com.badlogic.gdx.physics.box2d.Box2DDebugRenderer;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
-
 
 /**
  * First screen of the application. Displayed after the application is created.
@@ -27,7 +27,8 @@ public class GameScreen implements Screen {
     private static final float WORLD_WIDTH = 3840f;
     private static final float WORLD_HEIGHT = 2160f;
 
-    // Dimensions de la "fenêtre cible" visible par le joueur à l'écran (ex: 1080p standard)
+    // Dimensions de la "fenêtre cible" visible par le joueur à l'écran (ex: 1080p
+    // standard)
     private static final float VIEW_WIDTH = 1920f;
     private static final float VIEW_HEIGHT = 1080f;
 
@@ -36,8 +37,9 @@ public class GameScreen implements Screen {
         batch = new SpriteBatch();
         camera = new OrthographicCamera();
         camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
-        
+
         camera.zoom = 1f; // Exemple : Légèrement dézoomé pour voir plus grand
+        // camera.zoom = 1.5f;
         camera.position.set(WORLD_WIDTH / 2f, WORLD_HEIGHT / 2f, 0);
 
         gameMap = new GameMap();
@@ -60,36 +62,40 @@ public class GameScreen implements Screen {
     }
 
     @Override
-        public void render(float delta) {
-            // Nettoyer l'écran
-            Gdx.gl.glClearColor(0, 0, 0, 1);
-            Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+    public void render(float delta) {
+        // Nettoyer l'écran
+        Gdx.gl.glClearColor(0, 0, 0, 1);
+        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
-            // 1. Mettre à jour la logique du monde (physique + joueur)
-            gameWorld.update(delta);
-            gameMap.updateCoughingLayerVisibility(gameWorld.getPlayer());
+        // 1. Mettre à jour la logique du monde (physique + joueur)
+        gameWorld.update(delta);
+        gameMap.updateCoughingLayerVisibility(gameWorld.getPlayer());
 
-            // 2. Faire suivre la caméra par le joueur (en utilisant ton code de clamp avec gameMap.getWidth/Height)
-            updateCamera(gameWorld.getPlayer().getPosition().x, gameWorld.getPlayer().getPosition().y);
-            handleCameraMovement();
-            camera.update();
+        // 2. Faire suivre la caméra par le joueur (en utilisant ton code de clamp avec
+        // gameMap.getWidth/Height)
+        updateCamera(gameWorld.getPlayer().getPosition().x, gameWorld.getPlayer().getPosition().y);
+        handleCameraMovement();
+        camera.update();
 
-            // --- ÉTAPE 3 : Rendu de la carte ---
-            gameMap.render(camera);
+        // --- ÉTAPE 3 : Rendu de la carte ---
+        gameMap.render(camera);
 
-            // --- ÉTAPE 4 : Rendu des éléments du jeu (joueur, armes, etc.) ---
-            batch.setProjectionMatrix(camera.combined);
-            batch.begin();
-            gameWorld.getPlayer().render(batch);
-            batch.end();
-
-            // --- ÉTAPE 5 : Affichage des lignes de collision Box2D (pour tester) ---
-            debugRenderer.render(gameWorld.getWorld(), camera.combined);
-
-            // // --- ÉTAPE 6 : Affichage du HUD par-dessus le jeu ---
-            // gameHud.update(gameWorld.getPlayer());
-            // gameHud.render();
+        // --- ÉTAPE 4 : Rendu des éléments du jeu (joueur, armes, etc.) ---
+        batch.setProjectionMatrix(camera.combined);
+        batch.begin();
+        gameWorld.getPlayer().render(batch);
+        for (Enemy enemy : gameWorld.getMonsters()) {
+            enemy.render(batch);
         }
+        batch.end();
+
+        // --- ÉTAPE 5 : Affichage des lignes de collision Box2D (pour tester) ---
+        debugRenderer.render(gameWorld.getWorld(), camera.combined);
+
+        // // --- ÉTAPE 6 : Affichage du HUD par-dessus le jeu ---
+        // gameHud.update(gameWorld.getPlayer());
+        // gameHud.render();
+    }
 
     @Override
     public void resize(int width, int height) {
@@ -97,7 +103,7 @@ public class GameScreen implements Screen {
         camera.viewportHeight = height;
         camera.update();
         // if (gameHud != null) {
-        //     gameHud.resize(width, height);
+        // gameHud.resize(width, height);
         // }
     }
 
@@ -127,10 +133,9 @@ public class GameScreen implements Screen {
 
     private void updateCamera(float x, float y) {
         camera.position.set(
-            x + gameWorld.getPlayer().getHitboxWidth() / 2f,
-            y + gameWorld.getPlayer().getHitboxHeight() / 2f,
-            camera.position.z
-        );
+                x + gameWorld.getPlayer().getHitboxWidth() / 2f,
+                y + gameWorld.getPlayer().getHitboxHeight() / 2f,
+                camera.position.z);
     }
 
 }
