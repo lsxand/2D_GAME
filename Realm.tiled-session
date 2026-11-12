@@ -2,8 +2,8 @@
     "activeFile": "assets/map/map.tmx",
     "automapping.whileDrawing": false,
     "expandedProjectPaths": [
-        "assets/map",
         "assets",
+        "assets/map",
         "."
     ],
     "file.lastUsedOpenFilter": "All Files (*)",
@@ -33,11 +33,11 @@
             "scaleInEditor": 1
         },
         "assets/map/map.tmx": {
-            "scale": 0.33,
-            "selectedLayer": 8,
+            "scale": 3,
+            "selectedLayer": 6,
             "viewCenter": {
-                "x": 1968.181818181818,
-                "y": 1309.090909090909
+                "x": 1883.833333333333,
+                "y": 1200
             }
         },
         "assets/map/sol.tsx": {
