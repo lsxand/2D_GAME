@@ -5,13 +5,18 @@ import com.RealmEndSurvivor.entities.characters.enemies.Enemy;
 import com.RealmEndSurvivor.entities.characters.enemies.TrashMob;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.physics.box2d.World;
 import com.badlogic.gdx.utils.ScreenUtils;
 
-/** First screen of the application. Displayed after the application is created. */
+/**
+ * First screen of the application. Displayed after the application is created.
+ */
 public class GameScreen implements Screen {
 
     private SpriteBatch batchPlayer;
     private SpriteBatch batchZombie;
+    private World world;
     private Player player;
     private Enemy zombie;
 
@@ -19,7 +24,8 @@ public class GameScreen implements Screen {
     public void show() {
         batchPlayer = new SpriteBatch();
         batchZombie = new SpriteBatch();
-        player = new Player();
+        world = new World(new Vector2(0f, -10f), true);
+        player = new Player(world, 0f, 0f);
         zombie = new TrashMob();
     }
 
@@ -31,19 +37,22 @@ public class GameScreen implements Screen {
         batchPlayer.begin();
         player.render(batchPlayer);
         batchPlayer.end();
-        
+
         batchZombie.begin();
         zombie.render(batchZombie);
         batchZombie.end();
         // zombie.update(delta);
-        
+
     }
 
     @Override
     public void resize(int width, int height) {
-        // If the window is minimized on a desktop (LWJGL3) platform, width and height are 0, which causes problems.
-        // In that case, we don't resize anything, and wait for the window to be a normal size before updating.
-        if(width <= 0 || height <= 0) return;
+        // If the window is minimized on a desktop (LWJGL3) platform, width and height
+        // are 0, which causes problems.
+        // In that case, we don't resize anything, and wait for the window to be a
+        // normal size before updating.
+        if (width <= 0 || height <= 0)
+            return;
 
         // Resize your screen here. The parameters represent the new window size.
     }
@@ -67,7 +76,7 @@ public class GameScreen implements Screen {
     public void dispose() {
         // Destroy screen's assets here.
         batchPlayer.dispose();
-        batchPlayer.dispose();
+        batchZombie.dispose();
         player.dispose();
     }
 

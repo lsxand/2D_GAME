@@ -26,7 +26,17 @@ jar {
   duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
 
+// pour que "sprites/player/..." soit trouvé
+sourceSets {
+    test {
+        resources {
+            srcDirs += rootProject.file('assets')
+        }
+    }
+}
+
 test {
     useJUnitPlatform()
-    workingDir = rootProject.file('assets')   // pour que "sprites/player/..." soit trouvé
+    workingDir = rootProject.file('assets')   
 }
+
