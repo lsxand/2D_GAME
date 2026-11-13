@@ -287,6 +287,27 @@ public class Player extends Character implements Disposable {
     @Override
     public void move(Vector2 direction, float customSpeed, float delta) {
         setMovementVelocity(direction, customSpeed);
+        if (direction.len() > 0) {
+            direction.nor();
+
+            float newX = position.x + (direction.x * customSpeed * delta);
+            if (!collidesAt(newX, position.y)) {
+                position.x = newX;
+            }
+            if (checkCollision()) {
+                position.x -= newX;
+            }
+            super.updateHitbox();
+
+            float newY = position.y + (direction.y * customSpeed * delta);
+            if (!collidesAt(newY, position.x)) {
+                position.y = newY;
+            }
+            if (checkCollision()) {
+                position.y -= newY;
+            }
+            super.updateHitbox();
+        }
     }
 
     private void setMovementVelocity(Vector2 movement, float movementSpeed) {
@@ -303,34 +324,8 @@ public class Player extends Character implements Disposable {
     public void syncPositionFromPhysics() {
         position.set(
                 body.getPosition().x * B2DWorldCreator.PIXELS_PER_METER - getHitboxWidth() / 2f,
-                body.getPosition().y * B2DWorldCreator.PIXELS_PER_METER - getHitboxHeight() / 2f
-        );
+                body.getPosition().y * B2DWorldCreator.PIXELS_PER_METER - getHitboxHeight() / 2f);
         updateHitbox();
-    }
-
-    public void move(Vector2 direction, float speed) {
-        float delta = Gdx.graphics.getDeltaTime();
-        if (direction.len() > 0) {
-            direction.nor();
-
-            float newX = position.x + (direction.x * speed * delta);
-            if (!collidesAt(newX, position.y)) {
-                position.x = newX;
-            }
-            if (checkCollision()) {
-                position.x -= newX;
-            }
-            super.updateHitbox();
-
-            float newY = position.y + (direction.y * speed * delta);
-            if (!collidesAt(newY, position.x)) {
-                position.y = newY;
-            }
-            if (checkCollision()) {
-                position.y -= newY;
-            }
-            super.updateHitbox();
-        }
     }
 
     @Override

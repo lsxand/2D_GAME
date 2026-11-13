@@ -104,13 +104,13 @@ public class TrashMob extends Enemy {
         float drawWidth = facingLeft ? -DRAW_SIZE : DRAW_SIZE;
         float drawX = facingLeft ? spriteX + DRAW_SIZE : spriteX;
 
-        batch.draw(currentFrame, spriteX, spriteY);
+        batch.draw(currentFrame, drawX, spriteY);
     }
 
-    @Override
-    public void move(Vector2 direction, float delta) {
-        // TODO Auto-generated method stub
+    // @Override
+    // public void move(Vector2 direction, float delta) {
+    //     // TODO Auto-generated method stub
 
-    }
+    // }
 
 }

@@ -16,7 +16,8 @@ public abstract class Character extends GameObject implements Movable {
         this.maxHp = maxHp;
         this.hp = maxHp;
     }
-
+    
+    @Override
     public void move(Vector2 direction, float customSpeed, float delta) {
         // len : calcule la longueur du vecteur (distance)
         // nor : normalise le vecteur direction mais longeur = 1. (évite que le joueur se déplace plus vite en diagonale)
