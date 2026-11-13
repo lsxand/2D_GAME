@@ -7,7 +7,9 @@ import com.RealmEndSurvivor.entities.GameObject;
 import com.RealmEndSurvivor.entities.characters.Player;
 import com.RealmEndSurvivor.entities.characters.enemies.Enemy;
 import com.RealmEndSurvivor.entities.characters.enemies.TrashMob;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.World;
@@ -18,8 +20,22 @@ public class GameWorld {
     // Références vers le joueur ou listes d'entités créées par tes collègues
     private Player player;
     private List<Enemy> monsters = new ArrayList<>();
-    List<GameObject> gameObjects = new ArrayList<>();
-    ShapeRenderer shape = new ShapeRenderer();
+
+
+
+
+
+    
+        // -------------------------------------------------------------------------- DEBUG HITBOX <
+    public List<GameObject> gameObjects = new ArrayList<>();
+    public ShapeRenderer shape = new ShapeRenderer();
+        // -------------------------------------------------------------------------- DEBUG HITBOX >
+
+
+
+
+
+
 
     public GameWorld(TiledMap map) {
         // 1. Initialisation du monde Box2D (gravité nulle en top-down par exemple)
@@ -41,13 +57,24 @@ public class GameWorld {
             enemy.setTarget(player);
         }
 
+
+
+
+        // -------------------------------------------------------------------------- DEBUG HITBOX <
+        gameObjects.add(player);
+        gameObjects.add(zombie);
+        // -------------------------------------------------------------------------- DEBUG HITBOX >
+
+
+
+
     }
 
     public void update(float delta) {
         // Fait avancer la physique Box2D
         player.update(delta);
         for (Enemy enemy : monsters) {
-            enemy.update(player,delta);
+            enemy.update(player, delta);
         }
 
         world.step(delta, 6, 2);

@@ -1,14 +1,18 @@
 package com.RealmEndSurvivor.screens;
 
-import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Screen;
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.RealmEndSurvivor.entities.GameObject;
 import com.RealmEndSurvivor.entities.characters.enemies.Enemy;
 import com.RealmEndSurvivor.world.GameMap;
 import com.RealmEndSurvivor.world.GameWorld;
-import com.badlogic.gdx.physics.box2d.Box2DDebugRenderer;
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
+import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.physics.box2d.Box2DDebugRenderer;
 
 /**
  * First screen of the application. Displayed after the application is created.
@@ -29,8 +33,10 @@ public class GameScreen implements Screen {
 
     // Dimensions de la "fenêtre cible" visible par le joueur à l'écran (ex: 1080p
     // standard)
-    private static final float VIEW_WIDTH = 1920f;
-    private static final float VIEW_HEIGHT = 1080f;
+    // private static final float VIEW_WIDTH = 1920f;
+    // private static final float VIEW_HEIGHT = 1080f;
+    private static final float VIEW_WIDTH = 650f;
+    private static final float VIEW_HEIGHT = 450f;
 
     @Override
     public void show() {
@@ -88,6 +94,18 @@ public class GameScreen implements Screen {
             enemy.render(batch);
         }
         batch.end();
+        // --------------------------------------------------------------------------
+        // DEBUG HITBOX <
+        gameWorld.shape.setProjectionMatrix(camera.combined); // même caméra que le batch
+        gameWorld.shape.begin(ShapeType.Line);
+        gameWorld.shape.setColor(Color.MAGENTA);
+        for (GameObject gameObject : gameWorld.gameObjects) {
+            Rectangle h = gameObject.getHitbox();
+            gameWorld.shape.rect(h.x, h.y, h.width, h.height);
+        }
+        gameWorld.shape.end();
+        // --------------------------------------------------------------------------
+        // DEBUG HITBOX >
 
         // --- ÉTAPE 5 : Affichage des lignes de collision Box2D (pour tester) ---
         debugRenderer.render(gameWorld.getWorld(), camera.combined);
@@ -95,6 +113,7 @@ public class GameScreen implements Screen {
         // // --- ÉTAPE 6 : Affichage du HUD par-dessus le jeu ---
         // gameHud.update(gameWorld.getPlayer());
         // gameHud.render();
+
     }
 
     @Override

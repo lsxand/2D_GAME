@@ -1,14 +1,19 @@
 package com.RealmEndSurvivor.entities.characters.enemies;
 
+
+import com.RealmEndSurvivor.entities.characters.Character;
 import com.RealmEndSurvivor.world.B2DWorldCreator;
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.BodyDef;
+import com.badlogic.gdx.physics.box2d.PolygonShape;
 import com.badlogic.gdx.physics.box2d.World;
 import com.badlogic.gdx.utils.Array;
+import com.badlogic.gdx.utils.TimeUtils;
 
 public class TrashMob extends Enemy {
 
@@ -19,13 +24,12 @@ public class TrashMob extends Enemy {
     static final float START_X = 1500f; // futur Math.random in gameScreen
     static final float START_Y = 1500f; // futur Math.random in gameScreen
     private static final int HITBOX_WIDTH = 30;
-    private static final int HITBOX_HEIGHT = 50;
-    private static final int FEET_OFFSET = 15;
-
+    private static final int FEET_OFFSET = 0;
+    private static final float DELAY = 1;
     boolean facingLeft = false;
 
     public TrashMob(World world) {
-        super(START_X, START_Y, 50f, 40, 5, 30, 80);
+        super(world, START_X, START_Y, 50f, 40, 5, 30, 80);
         // Découpe des sprites
         Texture sheet = new Texture("sprites/zombie/zombie_latest.png");
         sheet.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
@@ -36,18 +40,11 @@ public class TrashMob extends Enemy {
         animations.put(State.ATTACK, createAnimation(grid[3], 4, 0.05f, Animation.PlayMode.NORMAL));
         animations.put(State.DAMAGE, createAnimation(grid[4], 4, 0.10f, Animation.PlayMode.NORMAL));
         animations.put(State.DEATH, createAnimation(grid[5], 8, 0.12f, Animation.PlayMode.NORMAL));
-
-        BodyDef bodyDef = new BodyDef();
-        bodyDef.type = BodyDef.BodyType.DynamicBody;
-        bodyDef.position.set(
-                (START_X + getHitboxWidth() / 2f) / B2DWorldCreator.PIXELS_PER_METER,
-                (START_Y + getHitboxHeight() / 2f) / B2DWorldCreator.PIXELS_PER_METER);
-        bodyDef.fixedRotation = true;
-        body = world.createBody(bodyDef);
+        createBodyForm(world);
     }
 
-    public TrashMob(State state) {
-        super(50, 50, 50f, 40, 5, 30, 80);
+    public TrashMob(World world, State state) {
+        super(world, 50, 50, 50f, 40, 5, 30, 80);
         super.currentState = state;
 
         // Découpe des sprites
@@ -60,6 +57,27 @@ public class TrashMob extends Enemy {
         super.animations.put(State.ATTACK, createAnimation(grid[3], 7, 0.05f, Animation.PlayMode.NORMAL));
         super.animations.put(State.DAMAGE, createAnimation(grid[5], 4, 0.10f, Animation.PlayMode.NORMAL));
         super.animations.put(State.DEATH, createAnimation(grid[7], 8, 0.12f, Animation.PlayMode.NORMAL));
+        createBodyForm(world);
+    }
+
+    private void createBodyForm(World world) {
+        BodyDef bodyDef = new BodyDef();
+        bodyDef.type = BodyDef.BodyType.DynamicBody;
+        bodyDef.position.set(
+                (position.x + getHitboxWidth() / 2f) / B2DWorldCreator.PIXELS_PER_METER,
+                (position.y + getHitboxHeight() / 2f) / B2DWorldCreator.PIXELS_PER_METER);
+        bodyDef.fixedRotation = true;
+        body = world.createBody(bodyDef);
+
+        PolygonShape bodyShape = new PolygonShape();
+        bodyShape.setAsBox(
+                getHitboxWidth() / 2f / B2DWorldCreator.PIXELS_PER_METER,
+                getHitboxHeight() / 2f / B2DWorldCreator.PIXELS_PER_METER);
+        body.createFixture(bodyShape, 1f);
+
+        bodyShape.dispose();
+        body.setUserData(this);
+
     }
 
     /**
@@ -85,10 +103,6 @@ public class TrashMob extends Enemy {
         return currentState;
     }
 
-    public void setState(State state) {
-        this.currentState = state;
-    }
-
     /**
      * Dessine la frame actuelle de l'animation, retournée si le joueur regarde à
      * gauche.
@@ -97,20 +111,18 @@ public class TrashMob extends Enemy {
     public void render(SpriteBatch batch) {
         TextureRegion currentFrame = animations.get(currentState).getKeyFrame(stateTime);
 
-        float spriteX = position.x + HITBOX_WIDTH / 2f - DRAW_SIZE / 2f;
+        float spriteX = position.x + HITBOX_WIDTH / 2f - DRAW_SIZE / 4f;
         float spriteY = position.y - FEET_OFFSET * SCALE;
         // // Une largeur négative dessine le sprite en miroir, de droite à gauche :
         // // il faut donc décaler le point de départ de la largeur du sprite.
-        float drawWidth = facingLeft ? -DRAW_SIZE : DRAW_SIZE;
         float drawX = facingLeft ? spriteX + DRAW_SIZE : spriteX;
 
         batch.draw(currentFrame, drawX, spriteY);
     }
 
-    // @Override
-    // public void move(Vector2 direction, float delta) {
-    //     // TODO Auto-generated method stub
-
-    // }
+    @Override
+    protected void attack(Character player) {
+        super.attack(player);
+    }
 
 }

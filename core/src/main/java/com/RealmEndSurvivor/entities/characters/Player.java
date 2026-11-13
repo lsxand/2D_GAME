@@ -35,8 +35,8 @@ public class Player extends Character implements Disposable {
 
     // -- sprite --
     private static final int FRAME_SIZE = 128;
-    private static final int RENDER_SCALE = 2;
-    private static final int DRAW_SIZE = FRAME_SIZE * RENDER_SCALE;
+    private static final float RENDER_SCALE = 0.5f;
+    private static final float DRAW_SIZE = FRAME_SIZE * RENDER_SCALE;
     private static final int FEET_OFFSET = 15;
 
     /**
@@ -124,7 +124,8 @@ public class Player extends Character implements Disposable {
         body.setUserData(this);
 
         sheet = new Texture("sprites/player/player_sheet_full.png");
-        // Linear lisse l'image quand elle est agrandie (Nearest donnait un rendu pixelisé)
+        // Linear lisse l'image quand elle est agrandie (Nearest donnait un rendu
+        // pixelisé)
         sheet.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
         TextureRegion[][] grid = TextureRegion.split(sheet, FRAME_SIZE, FRAME_SIZE);
 
@@ -187,6 +188,7 @@ public class Player extends Character implements Disposable {
      * @param delta temps écoulé depuis la dernière frame, en secondes
      */
     public void update(float delta) {
+        updateFightTimer(delta);
         handleDebugInput();
 
         switch (currentState) {
@@ -350,27 +352,6 @@ public class Player extends Character implements Disposable {
     @Override
     public void move(Vector2 direction, float customSpeed, float delta) {
         setMovementVelocity(direction, customSpeed);
-        if (direction.len() > 0) {
-            direction.nor();
-
-            float newX = position.x + (direction.x * customSpeed * delta);
-            if (!collidesAt(newX, position.y)) {
-                position.x = newX;
-            }
-            if (checkCollision()) {
-                position.x -= newX;
-            }
-            super.updateHitbox();
-
-            float newY = position.y + (direction.y * customSpeed * delta);
-            if (!collidesAt(newY, position.x)) {
-                position.y = newY;
-            }
-            if (checkCollision()) {
-                position.y -= newY;
-            }
-            super.updateHitbox();
-        }
     }
 
     private void setMovementVelocity(Vector2 movement, float movementSpeed) {
@@ -392,7 +373,7 @@ public class Player extends Character implements Disposable {
     }
 
     @Override
-    public void attack() {
+    public void attack(Character enemy) {
         // Logique d'attaque
     }
 
