@@ -17,7 +17,7 @@ public class GameScreen implements Screen {
     private OrthographicCamera camera;
     private GameMap gameMap;
     private GameWorld gameWorld;
-    // private GameHud gameHud;
+    private GameHud gameHud;
 
     private Box2DDebugRenderer debugRenderer;
 
@@ -40,7 +40,7 @@ public class GameScreen implements Screen {
 
         gameMap = new GameMap();
         gameWorld = new GameWorld(gameMap.getMap());
-        // gameHud = new GameHud(batch, gameWorld.getPlayer());
+        gameHud = new GameHud(batch, gameWorld.getPlayer());
 
         debugRenderer = new Box2DDebugRenderer();
     }
@@ -65,7 +65,6 @@ public class GameScreen implements Screen {
 
             // 1. Mettre à jour la logique du monde (physique + joueur)
             gameWorld.update(delta);
-            gameMap.updateCoughingLayerVisibility(gameWorld.getPlayer());
 
             // 2. Faire suivre la caméra par le joueur (en utilisant ton code de clamp avec gameMap.getWidth/Height)
             updateCamera(gameWorld.getPlayer().getPosition().x, gameWorld.getPlayer().getPosition().y);
@@ -82,11 +81,11 @@ public class GameScreen implements Screen {
             batch.end();
 
             // --- ÉTAPE 5 : Affichage des lignes de collision Box2D (pour tester) ---
-            debugRenderer.render(gameWorld.getWorld(), camera.combined);
+            // debugRenderer.render(gameWorld.getWorld(), camera.combined);
 
-            // // --- ÉTAPE 6 : Affichage du HUD par-dessus le jeu ---
-            // gameHud.update(gameWorld.getPlayer());
-            // gameHud.render();
+            // --- ÉTAPE 6 : Affichage du HUD par-dessus le jeu ---
+            gameHud.update(gameWorld.getPlayer());
+            gameHud.render(gameWorld.getPlayer());
         }
 
     @Override
@@ -94,31 +93,31 @@ public class GameScreen implements Screen {
         camera.viewportWidth = width;
         camera.viewportHeight = height;
         camera.update();
-        // if (gameHud != null) {
-        //     gameHud.resize(width, height);
-        // }
+        if (gameHud != null) {
+            gameHud.resize(width, height);
+        }
     }
 
     @Override
     public void pause() {
-        // Invoked when your application is paused.
+        // Mets le jeux en pause.
     }
 
     @Override
     public void resume() {
-        // Invoked when your application is resumed after pause.
+        // Reprend après fin pause.
     }
 
     @Override
     public void hide() {
-        // This method is called when another screen replaces this one.
+
     }
 
     @Override
     public void dispose() {
         gameMap.dispose();
         gameWorld.dispose();
-        // gameHud.dispose();
+        gameHud.dispose();
         batch.dispose();
         debugRenderer.dispose();
     }

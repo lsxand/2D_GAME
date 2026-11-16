@@ -382,10 +382,7 @@ public class Player extends Character implements Disposable {
         }
     }
 
-    /**
-     * Dessine la frame actuelle de l'animation, retournée si le joueur regarde à
-     * gauche.
-     */
+    /* Dessine la frame actuelle de l'animation, retournée si le joueur regarde à gauche.*/
     @Override
     public void render(SpriteBatch batch) {
         TextureRegion currentFrame = getCurrentAnimation().getKeyFrame(stateTime);
