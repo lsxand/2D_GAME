@@ -25,7 +25,7 @@ public class TrashMob extends Enemy {
     boolean facingLeft = false;
 
     public TrashMob(World world) {
-        super(world, START_X, START_Y, 50f, 40, 5, 30, 80, new Fists());
+        super(world, START_X, START_Y, 50f, 40, 30, 80, new Fists());
         // Découpe des sprites
         Texture sheet = new Texture("sprites/zombie/zombie_latest.png");
         sheet.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
@@ -40,7 +40,7 @@ public class TrashMob extends Enemy {
     }
 
     public TrashMob(World world, State state) {
-        super(world, 50, 50, 50f, 40, 5, 30, 80, new Fists());
+        super(world, 50, 50, 50f, 40, 30, 80, new Fists());
         super.currentState = state;
 
         // Découpe des sprites

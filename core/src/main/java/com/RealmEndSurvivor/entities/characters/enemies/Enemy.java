@@ -19,8 +19,6 @@ public abstract class Enemy extends Character {
     }
 
     private Player target;
-    private float rangeAttack = 50f;
-    private Integer damage;
     protected float stateTime = 0f;
     protected State currentState = State.RUN;
     protected Body body;
@@ -28,17 +26,16 @@ public abstract class Enemy extends Character {
     protected final EnumMap<State, Animation<TextureRegion>> animations = new EnumMap<>(State.class);
 
     // Constructeur par défaut
-    public Enemy(World world, float x, float y, float speed, int maxHp, Integer damage, Integer width,
+    public Enemy(World world, float x, float y, float speed, int maxHp, Integer width,
             Integer height, Weapon weapon) {
         super(x, y, speed, maxHp, width, height, weapon);
-        this.damage = damage;
         super.setCollisionType(CollisionType.ENEMY);
 
     }
 
     @Override
     protected void attack(Character player) {
-        player.takeDamage(damage);
+        player.takeDamage(getWeapon().getDamage());
     }
 
     // Si le monstre est proche de la cible
@@ -49,7 +46,7 @@ public abstract class Enemy extends Character {
                 || !isAlive()) {
             return;
         }
-        if (dist <= rangeAttack) {
+        if (dist <= getWeapon().getRange()) {
             attack(target); // Call attack method to inflict damage to the target
         } else {
             setState(State.RUN);
@@ -64,10 +61,6 @@ public abstract class Enemy extends Character {
     // SET target attribut
     public void setTarget(Player target) {
         this.target = target;
-    }
-
-    public void setDamage(Integer damage) {
-        this.damage = damage;
     }
 
     /**
@@ -99,7 +92,7 @@ public abstract class Enemy extends Character {
 
     private void moveToTarget() {
         Vector2 direction = target.getPosition().cpy().sub(position);
-        if (direction.len() > rangeAttack && !collidesWith(target)) {
+        if (direction.len() > getWeapon().getRange() && !collidesWith(target)) {
             direction.nor().scl(getSpeed() / B2DWorldCreator.PIXELS_PER_METER);
             body.setLinearVelocity(direction);
         } else {
