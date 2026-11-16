@@ -93,4 +93,7 @@ public abstract class GameObject {
         this.position = position;
     }
 
+    public Rectangle getHitbox() {
+        return hitbox;
+    }
 }
