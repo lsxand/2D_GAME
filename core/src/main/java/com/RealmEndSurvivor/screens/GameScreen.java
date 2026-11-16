@@ -33,10 +33,8 @@ public class GameScreen implements Screen {
 
     // Dimensions de la "fenêtre cible" visible par le joueur à l'écran (ex: 1080p
     // standard)
-    // private static final float VIEW_WIDTH = 1920f;
-    // private static final float VIEW_HEIGHT = 1080f;
-    private static final float VIEW_WIDTH = 650f;
-    private static final float VIEW_HEIGHT = 450f;
+    private static final float VIEW_WIDTH = 1920f;
+    private static final float VIEW_HEIGHT = 1080f;
 
     @Override
     public void show() {
@@ -45,7 +43,6 @@ public class GameScreen implements Screen {
         camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
 
         camera.zoom = 1f; // Exemple : Légèrement dézoomé pour voir plus grand
-        // camera.zoom = 1.5f;
         camera.position.set(WORLD_WIDTH / 2f, WORLD_HEIGHT / 2f, 0);
 
         gameMap = new GameMap();
@@ -75,7 +72,6 @@ public class GameScreen implements Screen {
 
         // 1. Mettre à jour la logique du monde (physique + joueur)
         gameWorld.update(delta);
-        gameMap.updateCoughingLayerVisibility(gameWorld.getPlayer());
 
         // 2. Faire suivre la caméra par le joueur (en utilisant ton code de clamp avec
         // gameMap.getWidth/Height)
@@ -94,6 +90,7 @@ public class GameScreen implements Screen {
             enemy.render(batch);
         }
         batch.end();
+
         // --------------------------------------------------------------------------
         // DEBUG HITBOX <
         gameWorld.shape.setProjectionMatrix(camera.combined); // même caméra que le batch
@@ -108,11 +105,11 @@ public class GameScreen implements Screen {
         // DEBUG HITBOX >
 
         // --- ÉTAPE 5 : Affichage des lignes de collision Box2D (pour tester) ---
-        debugRenderer.render(gameWorld.getWorld(), camera.combined);
+        // debugRenderer.render(gameWorld.getWorld(), camera.combined);
 
         // // --- ÉTAPE 6 : Affichage du HUD par-dessus le jeu ---
-        // gameHud.update(gameWorld.getPlayer());
-        // gameHud.render();
+        gameHud.update(gameWorld.getPlayer());
+        gameHud.render(gameWorld.getPlayer());
 
     }
 
