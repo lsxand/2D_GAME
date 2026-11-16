@@ -10,9 +10,9 @@ public abstract class Character extends GameObject implements Movable {
     private int hp;
     private int maxHp;
     private float attackCooldown = 1f;
-    private float attackTimer = 1f;
-    private float InvincibilityCooldown = 1f;
-    private float InvincibilityTimer = 1f;
+    private float attackTimer = 0f;
+    private float InvincibilityCooldown = 0f;
+    private float InvincibilityTimer = 0.5f;
 
     public Character(float x, float y, float speed, int maxHp, Integer width, Integer height) {
         super(x, y, width, height);
@@ -49,11 +49,10 @@ public abstract class Character extends GameObject implements Movable {
 
     public void takeDamage(int amount) {
 
-        if (!isAlive() | isInvicible()) {
+        if (!isAlive() || isInvicible()) {
             return;
         }
-        InvincibilityCooldown = InvincibilityTimer;
-        
+        InvincibilityTimer = InvincibilityCooldown;
         this.hp -= amount;
         if (this.hp < 0) {
             this.hp = 0;
@@ -97,14 +96,9 @@ public abstract class Character extends GameObject implements Movable {
     public void updateFightTimer(float delta) {
         if (this.attackTimer > 0f) {
             this.attackTimer -= delta;
-        } else if (this.attackTimer <= 0f) {
-            this.attackTimer = 1f;
         }
-
         if (this.InvincibilityTimer > 0f) {
             this.InvincibilityTimer -= delta;
-        } else if (this.InvincibilityTimer <= 0f) {
-            this.InvincibilityTimer = 1f;
         }
     }
 
@@ -119,4 +113,6 @@ public abstract class Character extends GameObject implements Movable {
     public boolean isInvicible() {
         return InvincibilityTimer > 0;
     }
+
+    
 }
