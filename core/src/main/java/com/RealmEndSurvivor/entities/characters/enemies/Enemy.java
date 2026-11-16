@@ -2,17 +2,13 @@ package com.RealmEndSurvivor.entities.characters.enemies;
 
 import java.util.EnumMap;
 
-import com.RealmEndSurvivor.entities.GameObject;
 import com.RealmEndSurvivor.entities.characters.Character;
 import com.RealmEndSurvivor.entities.characters.Player;
 import com.RealmEndSurvivor.world.B2DWorldCreator;
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.Body;
-import com.badlogic.gdx.physics.box2d.BodyDef;
-import com.badlogic.gdx.physics.box2d.PolygonShape;
 import com.badlogic.gdx.physics.box2d.World;
 
 public abstract class Enemy extends Character {
@@ -24,7 +20,6 @@ public abstract class Enemy extends Character {
     private Player target;
     private float rangeAttack = 50f;
     private Integer damage;
-    private Integer facing = 1;
     protected float stateTime = 0f;
     protected State currentState = State.RUN;
     protected Body body;

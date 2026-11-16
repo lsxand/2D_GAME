@@ -21,7 +21,6 @@ public class TrashMob extends Enemy {
     static final float START_Y = 1500f; // futur Math.random in gameScreen
     private static final int HITBOX_WIDTH = 30;
     private static final int FEET_OFFSET = 0;
-    private static final float DELAY = 1;
     boolean facingLeft = false;
 
     public TrashMob(World world) {
