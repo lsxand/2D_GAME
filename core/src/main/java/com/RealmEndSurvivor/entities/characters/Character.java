@@ -9,6 +9,10 @@ public abstract class Character extends GameObject implements Movable {
     private float speed;
     private int hp;
     private int maxHp;
+    private float attackCooldown = 1f;
+    private float attackTimer = 0f;
+    private float InvincibilityCooldown = 0f;
+    private float InvincibilityTimer = 0.5f;
 
     public Character(float x, float y, float speed, int maxHp, Integer width, Integer height) {
         super(x, y, width, height);
@@ -17,13 +21,24 @@ public abstract class Character extends GameObject implements Movable {
         this.hp = maxHp;
     }
 
+    protected abstract void attack(Character character);
+
+    @Override
     public void move(Vector2 direction, float customSpeed, float delta) {
         // len : calcule la longueur du vecteur (distance)
-        // nor : normalise le vecteur direction mais longeur = 1. (évite que le joueur se déplace plus vite en diagonale)
+        // nor : normalise le vecteur direction mais longeur = 1. (évite que le joueur
+        // se déplace plus vite en diagonale)
         if (direction.len() > 0) {
             direction.nor();
-            super.position.x += direction.x * customSpeed * delta;
-            super.position.y += direction.y * customSpeed * delta;
+
+            float newX = position.x + (direction.x * customSpeed * delta);
+            float newY = position.y + (direction.y * customSpeed * delta);
+
+            if (!collidesAt(newX, newY)) {
+                position.x = newX;
+                position.y = newY;
+            }
+
             super.updateHitbox();
         }
     }
@@ -34,6 +49,10 @@ public abstract class Character extends GameObject implements Movable {
 
     public void takeDamage(int amount) {
 
+        if (!isAlive() || isInvicible()) {
+            return;
+        }
+        InvincibilityTimer = InvincibilityCooldown;
         this.hp -= amount;
         if (this.hp < 0) {
             this.hp = 0;
@@ -46,8 +65,6 @@ public abstract class Character extends GameObject implements Movable {
             this.hp = this.maxHp;
         }
     }
-
-    protected abstract void attack();
 
     public boolean isAlive() {
         return hp > 0;
@@ -76,4 +93,26 @@ public abstract class Character extends GameObject implements Movable {
         return super.getHitboxWidth();
     }
 
+    public void updateFightTimer(float delta) {
+        if (this.attackTimer > 0f) {
+            this.attackTimer -= delta;
+        }
+        if (this.InvincibilityTimer > 0f) {
+            this.InvincibilityTimer -= delta;
+        }
+    }
+
+    public boolean canAttack() {
+        return attackTimer <= 0;
+    }
+
+    public void startAttackCooldown() {
+        attackTimer = attackCooldown;
+    }
+
+    public boolean isInvicible() {
+        return InvincibilityTimer > 0;
+    }
+
+    
 }

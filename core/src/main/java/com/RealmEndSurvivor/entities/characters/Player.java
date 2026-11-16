@@ -2,6 +2,7 @@ package com.RealmEndSurvivor.entities.characters;
 
 import java.util.EnumMap;
 
+import com.RealmEndSurvivor.entities.GameObject;
 import com.RealmEndSurvivor.world.B2DWorldCreator;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
@@ -16,12 +17,12 @@ import com.badlogic.gdx.physics.box2d.PolygonShape;
 import com.badlogic.gdx.physics.box2d.World;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Disposable;
-import com.RealmEndSurvivor.entities.GameObject;
 
 public class Player extends Character implements Disposable {
 
     // -- statistiques --
-    private static final float BASE_SPEED = 100f;
+    // private static final float BASE_SPEED = 100f;
+    private static final float BASE_SPEED = 500f;
     private static final float RUN_SPEED_MULTIPLIER = 2.0f;
     private static final int MAX_HP = 100;
     private static final int HITBOX_WIDTH = 30;
@@ -33,22 +34,50 @@ public class Player extends Character implements Disposable {
     private static final int MAX_SHIELD_HP = 100;
 
     // -- sprite --
-    private static final int FRAME_SIZE = 96;
-    private static final int RENDER_SCALE = 2;
-    private static final int DRAW_SIZE = FRAME_SIZE * RENDER_SCALE;
+    private static final int FRAME_SIZE = 128;
+    private static final float RENDER_SCALE = 0.5f;
+    private static final float DRAW_SIZE = FRAME_SIZE * RENDER_SCALE;
     private static final int FEET_OFFSET = 15;
 
     /**
      * États possibles du joueur. Chaque état correspond à une ligne de la
-     * spritesheet.
+     * spritesheet, dans chacun des trois blocs de vues.
      */
     public enum State {
         IDLE, WALK, RUN, ATTACK, SHIELD, DAMAGE, HEAL, DEATH
     }
 
+    /**
+     * Vues de la spritesheet. Chaque vue est un bloc de 8 lignes (une par State) :
+     * profil en lignes 0-7, face en 8-15, dos en 16-23.
+     */
+    private enum View {
+        SIDE(0), FRONT(8), BACK(16);
+
+        private final int firstRow;
+
+        View(int firstRow) {
+            this.firstRow = firstRow;
+        }
+    }
+
+    /**
+     * Direction vers laquelle le joueur regarde. LEFT et RIGHT utilisent la même
+     * vue de profil : LEFT est simplement dessinée en miroir.
+     */
+    public enum Facing {
+        LEFT(View.SIDE), RIGHT(View.SIDE), UP(View.BACK), DOWN(View.FRONT);
+
+        private final View view;
+
+        Facing(View view) {
+            this.view = view;
+        }
+    }
+
     private State currentState = State.IDLE;
     private float stateTime = 0f;
-    private boolean facingLeft = false;
+    private Facing facing = Facing.DOWN;
 
     // Réutilisé à chaque frame pour éviter de créer un nouveau Vector2 60 fois par
     // seconde
@@ -65,7 +94,8 @@ public class Player extends Character implements Disposable {
 
     // --- Animations ---
     private Texture sheet;
-    private final EnumMap<State, Animation<TextureRegion>> animations = new EnumMap<>(State.class);
+    // Une table d'animations par vue : animations.get(View.FRONT).get(State.WALK)
+    private final EnumMap<View, EnumMap<State, Animation<TextureRegion>>> animations = new EnumMap<>(View.class);
 
     public Player(World world, float startX, float startY) {
         super(startX, startY, BASE_SPEED, MAX_HP, HITBOX_WIDTH, HITBOX_HEIGHT);
@@ -80,32 +110,48 @@ public class Player extends Character implements Disposable {
         bodyDef.type = BodyDef.BodyType.DynamicBody;
         bodyDef.position.set(
                 (startX + getHitboxWidth() / 2f) / B2DWorldCreator.PIXELS_PER_METER,
-                (startY + getHitboxHeight() / 2f) / B2DWorldCreator.PIXELS_PER_METER
-        );
+                (startY + getHitboxHeight() / 2f) / B2DWorldCreator.PIXELS_PER_METER);
         bodyDef.fixedRotation = true;
         body = world.createBody(bodyDef);
 
         PolygonShape bodyShape = new PolygonShape();
         bodyShape.setAsBox(
                 getHitboxWidth() / 2f / B2DWorldCreator.PIXELS_PER_METER,
-                getHitboxHeight() / 2f / B2DWorldCreator.PIXELS_PER_METER
-        );
+                getHitboxHeight() / 2f / B2DWorldCreator.PIXELS_PER_METER);
         body.createFixture(bodyShape, 1f);
+
         bodyShape.dispose();
         body.setUserData(this);
 
-        sheet = new Texture("sprites/player/player_sheet.png");
-        sheet.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
+        sheet = new Texture("sprites/player/player_sheet_full.png");
+        // Linear lisse l'image quand elle est agrandie (Nearest donnait un rendu
+        // pixelisé)
+        sheet.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
         TextureRegion[][] grid = TextureRegion.split(sheet, FRAME_SIZE, FRAME_SIZE);
 
-        animations.put(State.IDLE, createAnimation(grid[0], 6, 0.25f, Animation.PlayMode.LOOP));
-        animations.put(State.WALK, createAnimation(grid[1], 8, 0.10f, Animation.PlayMode.LOOP));
-        animations.put(State.RUN, createAnimation(grid[2], 8, 0.07f, Animation.PlayMode.LOOP));
-        animations.put(State.ATTACK, createAnimation(grid[3], 7, 0.05f, Animation.PlayMode.NORMAL));
-        animations.put(State.SHIELD, createAnimation(grid[4], 4, 0.05f, Animation.PlayMode.NORMAL));
-        animations.put(State.DAMAGE, createAnimation(grid[5], 4, 0.10f, Animation.PlayMode.NORMAL));
-        animations.put(State.HEAL, createAnimation(grid[6], 5, 0.10f, Animation.PlayMode.NORMAL));
-        animations.put(State.DEATH, createAnimation(grid[7], 8, 0.12f, Animation.PlayMode.NORMAL));
+        for (View view : View.values()) {
+            animations.put(view, loadViewAnimations(grid, view.firstRow));
+        }
+    }
+
+    /**
+     * Charge les 8 animations d'une vue. Les trois vues ont la même organisation,
+     * seule la première ligne du bloc change.
+     *
+     * @param grid     spritesheet découpée en cases de FRAME_SIZE
+     * @param firstRow première ligne du bloc de la vue (0, 8 ou 16)
+     */
+    private EnumMap<State, Animation<TextureRegion>> loadViewAnimations(TextureRegion[][] grid, int firstRow) {
+        EnumMap<State, Animation<TextureRegion>> viewAnimations = new EnumMap<>(State.class);
+        viewAnimations.put(State.IDLE, createAnimation(grid[firstRow], 8, 0.19f, Animation.PlayMode.LOOP));
+        viewAnimations.put(State.WALK, createAnimation(grid[firstRow + 1], 8, 0.10f, Animation.PlayMode.LOOP));
+        viewAnimations.put(State.RUN, createAnimation(grid[firstRow + 2], 8, 0.07f, Animation.PlayMode.LOOP));
+        viewAnimations.put(State.ATTACK, createAnimation(grid[firstRow + 3], 7, 0.05f, Animation.PlayMode.NORMAL));
+        viewAnimations.put(State.SHIELD, createAnimation(grid[firstRow + 4], 7, 0.03f, Animation.PlayMode.NORMAL));
+        viewAnimations.put(State.DAMAGE, createAnimation(grid[firstRow + 5], 6, 0.07f, Animation.PlayMode.NORMAL));
+        viewAnimations.put(State.HEAL, createAnimation(grid[firstRow + 6], 8, 0.065f, Animation.PlayMode.NORMAL));
+        viewAnimations.put(State.DEATH, createAnimation(grid[firstRow + 7], 8, 0.12f, Animation.PlayMode.NORMAL));
+        return viewAnimations;
     }
 
     /**
@@ -142,6 +188,7 @@ public class Player extends Character implements Disposable {
      * @param delta temps écoulé depuis la dernière frame, en secondes
      */
     public void update(float delta) {
+        updateFightTimer(delta);
         handleDebugInput();
 
         switch (currentState) {
@@ -209,11 +256,9 @@ public class Player extends Character implements Disposable {
 
         if (Gdx.input.isKeyPressed(Input.Keys.A) || Gdx.input.isKeyPressed(Input.Keys.LEFT)) {
             direction.x -= 1;
-            facingLeft = true;
         }
         if (Gdx.input.isKeyPressed(Input.Keys.D) || Gdx.input.isKeyPressed(Input.Keys.RIGHT)) {
             direction.x += 1;
-            facingLeft = false;
         }
         if (Gdx.input.isKeyPressed(Input.Keys.W) || Gdx.input.isKeyPressed(Input.Keys.UP)) {
             direction.y += 1;
@@ -221,6 +266,7 @@ public class Player extends Character implements Disposable {
         if (Gdx.input.isKeyPressed(Input.Keys.S) || Gdx.input.isKeyPressed(Input.Keys.DOWN)) {
             direction.y -= 1;
         }
+        updateFacing();
 
         boolean isMoving = !direction.isZero();
         float currentSpeed = getSpeed();
@@ -234,6 +280,25 @@ public class Player extends Character implements Disposable {
         }
         move(direction, currentSpeed, delta);
         return State.IDLE;
+    }
+
+    /**
+     * Oriente le joueur selon la direction lue.
+     * En diagonale, l'axe horizontal est prioritaire : le joueur garde la vue de
+     * profil, qui est la plus lisible quand il se déplace en biais.
+     * Sans touche pressée, la dernière direction est conservée pour que l'idle
+     * reste tourné du même côté.
+     */
+    private void updateFacing() {
+        if (direction.x < 0) {
+            facing = Facing.LEFT;
+        } else if (direction.x > 0) {
+            facing = Facing.RIGHT;
+        } else if (direction.y > 0) {
+            facing = Facing.UP;
+        } else if (direction.y < 0) {
+            facing = Facing.DOWN;
+        }
     }
 
     /**
@@ -273,7 +338,7 @@ public class Player extends Character implements Disposable {
     }
 
     private Animation<TextureRegion> getCurrentAnimation() {
-        return animations.get(currentState);
+        return animations.get(facing.view).get(currentState);
     }
 
     // N'a de sens que pour les animations en mode NORMAL.
@@ -283,10 +348,6 @@ public class Player extends Character implements Disposable {
     }
 
     // Requis par l'interface Movable. Le joueur utilise la version avec delta.
-    @Override
-    public void move(Vector2 direction, float delta) {
-        move(direction, getSpeed(), delta);
-    }
 
     @Override
     public void move(Vector2 direction, float customSpeed, float delta) {
@@ -300,21 +361,19 @@ public class Player extends Character implements Disposable {
         }
 
         Vector2 velocity = movement.cpy().nor().scl(
-                movementSpeed / B2DWorldCreator.PIXELS_PER_METER
-        );
+                movementSpeed / B2DWorldCreator.PIXELS_PER_METER);
         body.setLinearVelocity(velocity);
     }
 
     public void syncPositionFromPhysics() {
         position.set(
                 body.getPosition().x * B2DWorldCreator.PIXELS_PER_METER - getHitboxWidth() / 2f,
-                body.getPosition().y * B2DWorldCreator.PIXELS_PER_METER - getHitboxHeight() / 2f
-        );
+                body.getPosition().y * B2DWorldCreator.PIXELS_PER_METER - getHitboxHeight() / 2f);
         updateHitbox();
     }
 
     @Override
-    public void attack() {
+    public void attack(Character enemy) {
         // Logique d'attaque
     }
 
@@ -391,8 +450,9 @@ public class Player extends Character implements Disposable {
         float spriteY = position.y - FEET_OFFSET * RENDER_SCALE;
         // Une largeur négative dessine le sprite en miroir, de droite à gauche :
         // il faut donc décaler le point de départ de la largeur du sprite.
-        float drawWidth = facingLeft ? -DRAW_SIZE : DRAW_SIZE;
-        float drawX = facingLeft ? spriteX + DRAW_SIZE : spriteX;
+        boolean flip = facing == Facing.LEFT;
+        float drawWidth = flip ? -DRAW_SIZE : DRAW_SIZE;
+        float drawX = flip ? spriteX + DRAW_SIZE : spriteX;
 
         batch.draw(currentFrame, drawX, spriteY, drawWidth, DRAW_SIZE);
     }
@@ -446,4 +506,5 @@ public class Player extends Character implements Disposable {
 
         return false;
     }
+
 }
