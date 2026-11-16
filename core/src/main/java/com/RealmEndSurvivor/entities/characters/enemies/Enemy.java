@@ -30,7 +30,6 @@ public abstract class Enemy extends Character {
             Integer height, Weapon weapon) {
         super(x, y, speed, maxHp, width, height, weapon);
         super.setCollisionType(CollisionType.ENEMY);
-
     }
 
     @Override

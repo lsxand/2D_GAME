@@ -100,6 +100,7 @@ public class Player extends Character implements Disposable {
 
     public Player(World world, float startX, float startY) {
         super(startX, startY, BASE_SPEED, MAX_HP, HITBOX_WIDTH, HITBOX_HEIGHT, new Sword());
+        super.setCollisionType(CollisionType.PLAYER);
         this.shieldHp = MAX_SHIELD_HP;
         this.shieldRaised = false;
         this.nbPotions = MAX_POTIONS;
