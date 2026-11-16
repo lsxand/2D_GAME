@@ -35,15 +35,16 @@ public class GameWorld {
 
 
 
+
     public GameWorld(TiledMap map) {
-        // 1. Initialisation du monde Box2D (gravité nulle en top-down par exemple)
+        // 1. Initialisation du monde Box2D (pas de gravité donc vector null)
         world = new World(new Vector2(0, 0), true);
         Vector2 spawnPosition = B2DWorldCreator.loadSpawnPosition(map);
 
         // 2. Création des murs de la map Tiled dans le monde physique
         B2DWorldCreator.createCollisions(world, map);
 
-        // 3. Initialisation du joueur (fourni par tes collègues)
+        // 3. Initialisation du joueur
         player = new Player(world, spawnPosition.x, spawnPosition.y);
 
         // 4. Initialisation d'un mob pour les tests

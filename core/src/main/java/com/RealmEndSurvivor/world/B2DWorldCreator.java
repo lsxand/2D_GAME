@@ -2,7 +2,6 @@ package com.RealmEndSurvivor.world;
 
 import com.badlogic.gdx.maps.MapLayer;
 import com.badlogic.gdx.maps.MapObject;
-import com.badlogic.gdx.maps.objects.PointMapObject;
 import com.badlogic.gdx.maps.objects.PolygonMapObject;
 import com.badlogic.gdx.maps.objects.RectangleMapObject;
 import com.badlogic.gdx.maps.tiled.TiledMap;
@@ -18,11 +17,16 @@ import com.badlogic.gdx.physics.box2d.World;
 
 public class B2DWorldCreator {
 
+    // Échelle de conversion entre les coordonnées Tiled (pixels) et Box2D (mètres).
     public static final float PIXELS_PER_METER = 100f;
 
     private B2DWorldCreator() {
     }
 
+    /**
+     * Crée les corps statiques Box2D à partir des objets de la couche Tiled "collision".
+     * Les rectangles et polygones de cette couche ne bougent pas dans le monde.
+     */
     public static void createCollisions(World world, TiledMap map) {
         MapLayer collisionLayer = map.getLayers().get("collision");
         if (collisionLayer == null) {
@@ -37,12 +41,14 @@ public class B2DWorldCreator {
             if (object instanceof RectangleMapObject) {
                 com.badlogic.gdx.math.Rectangle rectangle =
                         ((RectangleMapObject) object).getRectangle();
+                // Box2D place la box, et Tiled défini par son coin inférieur gauche.
                 bodyDef.position.set(
                         (rectangle.x + rectangle.width / 2f) / PIXELS_PER_METER,
                         (rectangle.y + rectangle.height / 2f) / PIXELS_PER_METER
                 );
 
                 PolygonShape polygonShape = new PolygonShape();
+                // setAsBox attend les demi-dimensions, exprimées ici en mètres.
                 polygonShape.setAsBox(
                         rectangle.width / 2f / PIXELS_PER_METER,
                         rectangle.height / 2f / PIXELS_PER_METER
@@ -53,10 +59,12 @@ public class B2DWorldCreator {
                 float[] tiledVertices = polygon.getVertices();
                 float[] vertices = new float[tiledVertices.length];
 
+                // Les sommets du polygone sont locaux au corps ; on convertit pixels en mètres.
                 for (int i = 0; i < tiledVertices.length; i++) {
                     vertices[i] = tiledVertices[i] / PIXELS_PER_METER;
                 }
 
+                // La position Tiled sert d'origine au polygone dans le monde Box2D.
                 bodyDef.position.set(
                         polygon.getX() / PIXELS_PER_METER,
                         polygon.getY() / PIXELS_PER_METER
@@ -75,10 +83,16 @@ public class B2DWorldCreator {
             Body body = world.createBody(bodyDef);
             body.createFixture(shape, 0f);
             body.setUserData(object.getName());
+            // Le corps garde sa fixture ; la forme temporaire peut être libérée après sa création.
             shape.dispose();
         }
     }
     
+    /**
+     * Prend la position d'apparition dans la couche Tiled "spawn".
+     * Accepte un point ou un rectangle, dont le centre est utilisé pour ce dernier.
+     * La position retournée est en pixels Tiled.
+     */
     public static Vector2 loadSpawnPosition(TiledMap map) {
         MapLayer layer = map.getLayers().get("spawn");
         if (layer == null) {
@@ -86,10 +100,6 @@ public class B2DWorldCreator {
         }
 
         for (MapObject object : layer.getObjects()) {
-            if (object instanceof PointMapObject) {
-                Vector2 point = ((PointMapObject) object).getPoint();
-                return point.cpy();
-            }
             if (object instanceof RectangleMapObject) {
                 Rectangle rectangle = ((RectangleMapObject) object).getRectangle();
                 return new Vector2(

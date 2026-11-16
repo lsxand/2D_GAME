@@ -3,8 +3,8 @@
     "automapping.whileDrawing": false,
     "expandedProjectPaths": [
         "assets",
-        "assets/map",
-        "."
+        ".",
+        "assets/map"
     ],
     "file.lastUsedOpenFilter": "All Files (*)",
     "fileStates": {
@@ -33,11 +33,15 @@
             "scaleInEditor": 1
         },
         "assets/map/map.tmx": {
-            "scale": 3,
-            "selectedLayer": 6,
+            "expandedGroupLayers": [
+                27,
+                30
+            ],
+            "scale": 0.33,
+            "selectedLayer": 4,
             "viewCenter": {
-                "x": 1883.833333333333,
-                "y": 1200
+                "x": 740.9090909090908,
+                "y": 969.6969696969697
             }
         },
         "assets/map/sol.tsx": {
@@ -79,6 +83,7 @@
         "assets/world.tsx",
         "assets/map/world.tsx"
     ],
+    "resizeMap.removeObjects": true,
     "tileset.lastUsedFormat": "tsx",
     "tileset.type": 1
 }

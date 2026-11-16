@@ -23,7 +23,7 @@ public class GameScreen implements Screen {
     private OrthographicCamera camera;
     private GameMap gameMap;
     private GameWorld gameWorld;
-    // private GameHud gameHud;
+    private GameHud gameHud;
 
     private Box2DDebugRenderer debugRenderer;
 
@@ -50,7 +50,7 @@ public class GameScreen implements Screen {
 
         gameMap = new GameMap();
         gameWorld = new GameWorld(gameMap.getMap());
-        // gameHud = new GameHud(batch, gameWorld.getPlayer());
+        gameHud = new GameHud(batch, gameWorld.getPlayer());
 
         debugRenderer = new Box2DDebugRenderer();
     }
@@ -121,31 +121,31 @@ public class GameScreen implements Screen {
         camera.viewportWidth = width;
         camera.viewportHeight = height;
         camera.update();
-        // if (gameHud != null) {
-        // gameHud.resize(width, height);
-        // }
+        if (gameHud != null) {
+            gameHud.resize(width, height);
+        }
     }
 
     @Override
     public void pause() {
-        // Invoked when your application is paused.
+        // Mets le jeux en pause.
     }
 
     @Override
     public void resume() {
-        // Invoked when your application is resumed after pause.
+        // Reprend après fin pause.
     }
 
     @Override
     public void hide() {
-        // This method is called when another screen replaces this one.
+
     }
 
     @Override
     public void dispose() {
         gameMap.dispose();
         gameWorld.dispose();
-        // gameHud.dispose();
+        gameHud.dispose();
         batch.dispose();
         debugRenderer.dispose();
     }
