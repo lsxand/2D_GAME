@@ -75,7 +75,7 @@ public class GameScreen implements Screen {
 
         // 1. Mettre à jour la logique du monde (physique + joueur)
         gameWorld.update(delta);
-        gameMap.updateCoughingLayerVisibility(gameWorld.getPlayer());
+        //gameMap.updateCoughingLayerVisibility(gameWorld.getPlayer());
 
         // 2. Faire suivre la caméra par le joueur (en utilisant ton code de clamp avec
         // gameMap.getWidth/Height)

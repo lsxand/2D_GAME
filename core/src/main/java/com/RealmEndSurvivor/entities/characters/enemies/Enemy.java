@@ -4,6 +4,7 @@ import java.util.EnumMap;
 
 import com.RealmEndSurvivor.entities.characters.Character;
 import com.RealmEndSurvivor.entities.characters.Player;
+import com.RealmEndSurvivor.weapons.Weapon;
 import com.RealmEndSurvivor.world.B2DWorldCreator;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -28,8 +29,8 @@ public abstract class Enemy extends Character {
 
     // Constructeur par défaut
     public Enemy(World world, float x, float y, float speed, int maxHp, Integer damage, Integer width,
-            Integer height) {
-        super(x, y, speed, maxHp, width, height);
+            Integer height, Weapon weapon) {
+        super(x, y, speed, maxHp, width, height, weapon);
         this.damage = damage;
         super.setCollisionType(CollisionType.ENEMY);
 

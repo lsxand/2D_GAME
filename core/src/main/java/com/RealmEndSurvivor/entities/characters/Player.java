@@ -3,6 +3,7 @@ package com.RealmEndSurvivor.entities.characters;
 import java.util.EnumMap;
 
 import com.RealmEndSurvivor.entities.GameObject;
+import com.RealmEndSurvivor.weapons.Sword;
 import com.RealmEndSurvivor.world.B2DWorldCreator;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
@@ -98,7 +99,7 @@ public class Player extends Character implements Disposable {
     private final EnumMap<View, EnumMap<State, Animation<TextureRegion>>> animations = new EnumMap<>(View.class);
 
     public Player(World world, float startX, float startY) {
-        super(startX, startY, BASE_SPEED, MAX_HP, HITBOX_WIDTH, HITBOX_HEIGHT);
+        super(startX, startY, BASE_SPEED, MAX_HP, HITBOX_WIDTH, HITBOX_HEIGHT, new Sword());
         this.shieldHp = MAX_SHIELD_HP;
         this.shieldRaised = false;
         this.nbPotions = MAX_POTIONS;

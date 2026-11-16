@@ -1,24 +1,26 @@
 package com.RealmEndSurvivor.entities.characters;
 
+import com.RealmEndSurvivor.weapons.Weapon;
 import com.RealmEndSurvivor.entities.GameObject;
 import com.RealmEndSurvivor.interfaces.Movable;
 import com.badlogic.gdx.math.Vector2;
+import java.util.Objects;
 
 public abstract class Character extends GameObject implements Movable {
 
     private float speed;
     private int hp;
     private int maxHp;
-    private float attackCooldown = 1f;
-    private float attackTimer = 0f;
+    private Weapon weapon;
     private float InvincibilityCooldown = 0f;
     private float InvincibilityTimer = 0.5f;
 
-    public Character(float x, float y, float speed, int maxHp, Integer width, Integer height) {
+    public Character(float x, float y, float speed, int maxHp, Integer width, Integer height, Weapon weapon) {
         super(x, y, width, height);
         this.speed = speed;
         this.maxHp = maxHp;
         this.hp = maxHp;
+        this.weapon = Objects.requireNonNull(weapon, "weapon can't be null");
     }
 
     protected abstract void attack(Character character);
@@ -78,6 +80,10 @@ public abstract class Character extends GameObject implements Movable {
         return maxHp;
     }
 
+    public Weapon getWeapon() {
+        return weapon;
+    }
+
     @Override
     public Vector2 getPosition() {
         return super.getPosition();
@@ -94,25 +100,13 @@ public abstract class Character extends GameObject implements Movable {
     }
 
     public void updateFightTimer(float delta) {
-        if (this.attackTimer > 0f) {
-            this.attackTimer -= delta;
-        }
+        this.weapon.updateCooldown(delta);
         if (this.InvincibilityTimer > 0f) {
             this.InvincibilityTimer -= delta;
         }
     }
 
-    public boolean canAttack() {
-        return attackTimer <= 0;
-    }
-
-    public void startAttackCooldown() {
-        attackTimer = attackCooldown;
-    }
-
     public boolean isInvicible() {
         return InvincibilityTimer > 0;
     }
-
-    
 }
