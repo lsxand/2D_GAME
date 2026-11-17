@@ -65,14 +65,23 @@ public class Player extends Character implements Disposable {
     /**
      * Direction vers laquelle le joueur regarde. LEFT et RIGHT utilisent la même
      * vue de profil : LEFT est simplement dessinée en miroir.
+     * dx / dy donnent la direction unitaire correspondante (Y vers le haut),
+     * utilisée pour orienter l'attaque.
      */
     public enum Facing {
-        LEFT(View.SIDE), RIGHT(View.SIDE), UP(View.BACK), DOWN(View.FRONT);
+        LEFT(View.SIDE, -1f, 0f),
+        RIGHT(View.SIDE, 1f, 0f),
+        UP(View.BACK, 0f, 1f),
+        DOWN(View.FRONT, 0f, -1f);
 
         private final View view;
+        private final float dx;
+        private final float dy;
 
-        Facing(View view) {
+        Facing(View view, float dx, float dy) {
             this.view = view;
+            this.dx = dx;
+            this.dy = dy;
         }
     }
 
@@ -83,6 +92,8 @@ public class Player extends Character implements Disposable {
     // Réutilisé à chaque frame pour éviter de créer un nouveau Vector2 60 fois par
     // seconde
     private final Vector2 direction = new Vector2();
+    // Direction de l'attaque, déduite du Facing (réutilisée à chaque coup)
+    private final Vector2 attackDirection = new Vector2();
 
     private int shieldHp;
     private boolean shieldRaised;
@@ -306,14 +317,14 @@ public class Player extends Character implements Disposable {
     /**
      * Lit les touches d'action. Une seule action est retenue par frame,
      * par ordre de priorité : attaque, bouclier, soin.
-     * Grâce au &&, raiseShield() et usePotion() ne sont appelées que si leur touche
-     * vient d'être pressée : elles modifient l'état du joueur.
+     * Grâce au &&, tryAttack(), raiseShield() et usePotion() ne sont appelées que si
+     * leur touche vient d'être pressée : elles modifient l'état du joueur.
      *
      * @param state état calculé par le déplacement
      * @return l'état de l'action déclenchée, ou {@code state} si aucune
      */
     private State handleActionInput(State state) {
-        if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
+        if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE) && tryAttack()) {
             return State.ATTACK;
         } else if (Gdx.input.isKeyJustPressed(Input.Keys.V) && raiseShield()) {
             return State.SHIELD;
@@ -321,6 +332,17 @@ public class Player extends Character implements Disposable {
             return State.HEAL;
         }
         return state;
+    }
+
+    /**
+     * Attaque dans la direction où regarde le joueur (son Facing), pour que la
+     * zone de dégâts corresponde à l'animation, qui n'a que 4 orientations.
+     *
+     * @return true si l'attaque a eu lieu (arme prête), même si rien n'est touché
+     */
+    private boolean tryAttack() {
+        attackDirection.set(facing.dx, facing.dy);
+        return attack(attackDirection);
     }
 
     // Nouvel état : l'animation repart du début. Même état : elle continue.
