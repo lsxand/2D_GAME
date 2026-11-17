@@ -14,6 +14,8 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.physics.box2d.Box2DDebugRenderer;
+import com.RealmEndSurvivor.entities.characters.Character;
+
 
 /**
  * First screen of the application. Displayed after the application is created.
@@ -73,6 +75,7 @@ public class GameScreen implements Screen {
 
         // 1. Mettre à jour la logique du monde (physique + joueur)
         gameWorld.update(delta);
+        //gameMap.updateCoughingLayerVisibility(gameWorld.getPlayer());
 
         // 2. Faire suivre la caméra par le joueur (en utilisant ton code de clamp avec
         // gameMap.getWidth/Height)
@@ -100,6 +103,11 @@ public class GameScreen implements Screen {
         for (GameObject gameObject : gameWorld.gameObjects) {
             Rectangle h = gameObject.getHitbox();
             gameWorld.shape.rect(h.x, h.y, h.width, h.height);
+        }
+        gameWorld.shape.setColor(Color.YELLOW);
+        drawDamageArea(gameWorld.getPlayer());
+        for (Enemy enemy : gameWorld.getMonsters()) {
+            drawDamageArea(enemy);
         }
         gameWorld.shape.end();
         // --------------------------------------------------------------------------
@@ -154,5 +162,12 @@ public class GameScreen implements Screen {
                 y + gameWorld.getPlayer().getHitboxHeight() / 2f,
                 camera.position.z);
     }
+
+    // Dessine la dernière zone d'attaque de l'arme d'un personnage (debug).
+    private void drawDamageArea(Character character) {
+        Rectangle area = character.getWeapon().getDamageArea();
+        gameWorld.shape.rect(area.x, area.y, area.width, area.height);
+    }
+
 
 }

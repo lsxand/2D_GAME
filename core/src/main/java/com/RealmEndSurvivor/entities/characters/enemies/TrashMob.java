@@ -118,14 +118,4 @@ public class TrashMob extends Enemy {
 
         batch.draw(currentFrame, drawX, spriteY);
     }
-
-    @Override
-    protected void attack(Character player) {
-        if (!canAttack() || isInvicible()) {
-            return;
-        }
-        super.attack(player);
-        super.startAttackCooldown();
-    }
-
 }

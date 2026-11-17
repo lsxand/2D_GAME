@@ -4,6 +4,7 @@ import java.util.EnumMap;
 
 import com.RealmEndSurvivor.entities.characters.Character;
 import com.RealmEndSurvivor.entities.characters.Player;
+import com.RealmEndSurvivor.weapons.Weapon;
 import com.RealmEndSurvivor.world.B2DWorldCreator;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -18,8 +19,7 @@ public abstract class Enemy extends Character {
     }
 
     private Player target;
-    private float rangeAttack = 50f;
-    private Integer damage;
+    private final Vector2 toTarget = new Vector2();
     protected float stateTime = 0f;
     protected State currentState = State.RUN;
     protected Body body;
@@ -27,29 +27,29 @@ public abstract class Enemy extends Character {
     protected final EnumMap<State, Animation<TextureRegion>> animations = new EnumMap<>(State.class);
 
     // Constructeur par défaut
-    public Enemy(World world, float x, float y, float speed, int maxHp, Integer damage, Integer width,
-            Integer height) {
-        super(x, y, speed, maxHp, width, height);
-        this.damage = damage;
+    public Enemy(World world, float x, float y, float speed, int maxHp, Integer width,
+            Integer height, Weapon weapon) {
+        super(x, y, speed, maxHp, width, height, weapon);
         super.setCollisionType(CollisionType.ENEMY);
-
     }
 
-    @Override
-    protected void attack(Character player) {
-        player.takeDamage(damage);
+    private void updateToTarget(){
+        float targetCenterX = target.getPosition().x + target.getHitboxWidth() / 2f;
+        float targetCenterY = target.getPosition().y + target.getHitboxHeight() / 2f;
+        float myCenterX = getPosition().x + getHitboxWidth() / 2f;
+        float myCenterY = getPosition().y + getHitboxHeight() / 2f;
+        toTarget.set(targetCenterX - myCenterX, targetCenterY - myCenterY);
     }
 
     // Si le monstre est proche de la cible
     public void onContact() {
-        float dist = getPosition().dst(target.getPosition());
-        if (target == null
-                || !target.isAlive()
-                || !isAlive()) {
+        if (target == null || !target.isAlive() || !isAlive()) {
             return;
         }
-        if (dist <= rangeAttack) {
-            attack(target); // Call attack method to inflict damage to the target
+        updateToTarget();
+        float dist = toTarget.len();
+        if (dist <= getWeapon().getRange()) {
+            attack(toTarget); 
         } else {
             setState(State.RUN);
         }
@@ -63,10 +63,6 @@ public abstract class Enemy extends Character {
     // SET target attribut
     public void setTarget(Player target) {
         this.target = target;
-    }
-
-    public void setDamage(Integer damage) {
-        this.damage = damage;
     }
 
     /**
@@ -97,10 +93,12 @@ public abstract class Enemy extends Character {
     }
 
     private void moveToTarget() {
-        Vector2 direction = target.getPosition().cpy().sub(position);
-        if (direction.len() > rangeAttack && !collidesWith(target)) {
-            direction.nor().scl(getSpeed() / B2DWorldCreator.PIXELS_PER_METER);
-            body.setLinearVelocity(direction);
+        updateToTarget();
+        float dist = toTarget.len();
+        float speed = getSpeed() / B2DWorldCreator.PIXELS_PER_METER;
+
+        if (dist > getWeapon().getRange() && !collidesWith(target)) {
+            body.setLinearVelocity(toTarget.x / dist * speed, toTarget.y / dist * speed);
         } else {
             body.setLinearVelocity(0f, 0f);
             setState(State.ATTACK);
