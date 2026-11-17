@@ -374,11 +374,6 @@ public class Player extends Character implements Disposable {
         updateHitbox();
     }
 
-    @Override
-    public void attack(Character enemy) {
-        // Logique d'attaque
-    }
-
     /**
      * Boit une potion si c'est possible : il en reste une, le joueur est vivant et
      * blessé.

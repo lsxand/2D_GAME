@@ -1,6 +1,5 @@
 package com.RealmEndSurvivor.entities.characters.enemies;
 
-import com.RealmEndSurvivor.entities.characters.Character;
 import com.RealmEndSurvivor.weapons.Fists;
 import com.RealmEndSurvivor.world.B2DWorldCreator;
 import com.badlogic.gdx.graphics.Texture;
@@ -114,14 +113,5 @@ public class TrashMob extends Enemy {
         float drawX = facingLeft ? spriteX + DRAW_SIZE : spriteX;
 
         batch.draw(currentFrame, drawX, spriteY);
-    }
-
-    @Override
-    protected void attack(Character player) {
-        if (!getWeapon().canAttack() || isInvicible()) {
-            return;
-        }
-        super.attack(player);
-        getWeapon().startAttackCooldown();
     }
 }

@@ -19,6 +19,7 @@ public abstract class Enemy extends Character {
     }
 
     private Player target;
+    private final Vector2 toTarget = new Vector2();
     protected float stateTime = 0f;
     protected State currentState = State.RUN;
     protected Body body;
@@ -32,21 +33,23 @@ public abstract class Enemy extends Character {
         super.setCollisionType(CollisionType.ENEMY);
     }
 
-    @Override
-    protected void attack(Character player) {
-        player.takeDamage(getWeapon().getDamage());
+    private void updateToTarget(){
+        float targetCenterX = target.getPosition().x + target.getHitboxWidth() / 2f;
+        float targetCenterY = target.getPosition().y + target.getHitboxHeight() / 2f;
+        float myCenterX = getPosition().x + getHitboxWidth() / 2f;
+        float myCenterY = getPosition().y + getHitboxHeight() / 2f;
+        toTarget.set(targetCenterX - myCenterX, targetCenterY - myCenterY);
     }
 
     // Si le monstre est proche de la cible
     public void onContact() {
-        float dist = getPosition().dst(target.getPosition());
-        if (target == null
-                || !target.isAlive()
-                || !isAlive()) {
+        if (target == null || !target.isAlive() || !isAlive()) {
             return;
         }
+        updateToTarget();
+        float dist = toTarget.len();
         if (dist <= getWeapon().getRange()) {
-            attack(target); // Call attack method to inflict damage to the target
+            attack(toTarget); 
         } else {
             setState(State.RUN);
         }
@@ -90,10 +93,12 @@ public abstract class Enemy extends Character {
     }
 
     private void moveToTarget() {
-        Vector2 direction = target.getPosition().cpy().sub(position);
-        if (direction.len() > getWeapon().getRange() && !collidesWith(target)) {
-            direction.nor().scl(getSpeed() / B2DWorldCreator.PIXELS_PER_METER);
-            body.setLinearVelocity(direction);
+        updateToTarget();
+        float dist = toTarget.len();
+        float speed = getSpeed() / B2DWorldCreator.PIXELS_PER_METER;
+
+        if (dist > getWeapon().getRange() && !collidesWith(target)) {
+            body.setLinearVelocity(toTarget.x / dist * speed, toTarget.y / dist * speed);
         } else {
             body.setLinearVelocity(0f, 0f);
             setState(State.ATTACK);

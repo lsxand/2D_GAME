@@ -23,7 +23,12 @@ public abstract class Character extends GameObject implements Movable {
         this.weapon = Objects.requireNonNull(weapon, "weapon can't be null");
     }
 
-    protected abstract void attack(Character character);
+    protected boolean attack(Vector2 direction){
+        if (!isAlive()) {
+            return false;
+        }
+        return weapon.attack(this, direction);
+    }
 
     @Override
     public void move(Vector2 direction, float customSpeed, float delta) {
