@@ -29,7 +29,7 @@ public final class FactoryEnemy {
 
     public List<Enemy> setWaveMonsters() {
         List<Enemy> monsters = new ArrayList<>();
-        if ((wave / 5) == 0) {
+        if ((wave % 5) == 0) {
             // monsters.add(new BossEnemy(world));
         }
         for (int i = 0; i < (wave * (Math.random() * 10)); i++) {
@@ -37,7 +37,7 @@ public final class FactoryEnemy {
         }
 
         for (int i = 0; i < (wave * (Math.random() * 10) / 2); i++) {
-            // monsters.add(new TankEnemy(world));
+            monsters.add(new TankEnemy(world));
         }
         return monsters;
     }
