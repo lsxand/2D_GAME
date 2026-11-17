@@ -3,7 +3,7 @@ package com.RealmEndSurvivor.entities;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.RealmEndSurvivor.entities.characters.enemies.BossEnemy;
+// import com.RealmEndSurvivor.entities.characters.enemies.BossEnemy;
 import com.RealmEndSurvivor.entities.characters.enemies.Enemy;
 import com.RealmEndSurvivor.entities.characters.enemies.TankEnemy;
 import com.RealmEndSurvivor.entities.characters.enemies.TrashMob;

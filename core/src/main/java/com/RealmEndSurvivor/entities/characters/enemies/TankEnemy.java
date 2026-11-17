@@ -2,7 +2,7 @@ package com.RealmEndSurvivor.entities.characters.enemies;
 
 import java.util.Random;
 
-import com.RealmEndSurvivor.entities.characters.Character;
+import com.RealmEndSurvivor.weapons.Fists;
 import com.RealmEndSurvivor.world.B2DWorldCreator;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
@@ -31,7 +31,7 @@ public class TankEnemy extends Enemy {
 
     
     public TankEnemy(World world) {
-        super(world, r.nextInt(START_X), r.nextInt(START_Y), 50f, 100, 15, 45, 70);
+        super(world, r.nextInt(START_X), r.nextInt(START_Y), 50f, 100, 15, 45, new Fists(15));
         // Découpe des sprites
         Texture sheet = new Texture("sprites/enemy/tank_sprite_sheet.png");
         sheet.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Linear);
@@ -46,7 +46,7 @@ public class TankEnemy extends Enemy {
     }
 
     public TankEnemy(World world, State state) {
-        super(world, r.nextInt(START_X), r.nextInt(START_Y), 50f, 100, 15, 120, 170);
+        super(world, r.nextInt(START_X), r.nextInt(START_Y), 50f, 100, 15, 120, new Fists(15));
         super.currentState = state;
 
         // Découpe des sprites
@@ -120,14 +120,5 @@ public class TankEnemy extends Enemy {
         float drawX = facingLeft ? spriteX + DRAW_SIZE : spriteX;
 
         batch.draw(currentFrame, drawX, spriteY);
-    }
-
-    @Override
-    protected void attack(Character player) {
-        if (!canAttack() || isInvicible()) {
-            return;
-        }
-        super.attack(player);
-        super.startAttackCooldown();
     }
 }

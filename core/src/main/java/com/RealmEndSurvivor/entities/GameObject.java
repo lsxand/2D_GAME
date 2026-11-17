@@ -20,7 +20,7 @@ public abstract class GameObject {
     }
 
     protected Vector2 position;
-    protected Rectangle hitbox;
+    protected Rectangle hitbox = null;
     CollisionType collisionType;
     boolean onCollision = true;
 

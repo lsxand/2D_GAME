@@ -2,7 +2,7 @@ package com.RealmEndSurvivor.entities.characters.enemies;
 
 import java.util.Random;
 
-import com.RealmEndSurvivor.entities.characters.Character;
+import com.RealmEndSurvivor.weapons.Fists;
 import com.RealmEndSurvivor.world.B2DWorldCreator;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
@@ -28,7 +28,7 @@ public class TrashMob extends Enemy {
 
 
     public TrashMob(World world) {
-        super(world, r.nextInt(START_X), r.nextInt(START_Y), 50f, 40, 5, 30, 80);
+        super(world, r.nextInt(START_X), r.nextInt(START_Y), 50f, 40, 30, 50, new Fists(5));
         // Découpe des sprites
         Texture sheet = new Texture("sprites/enemy/trashmob_sprite_sheet.png");
         sheet.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
@@ -43,7 +43,7 @@ public class TrashMob extends Enemy {
     }
 
     public TrashMob(World world, State state) {
-        super(world, START_X, START_Y, 50f, 40, 5, 30, 80);
+        super(world, r.nextInt(START_X), r.nextInt(START_Y), 50f, 40, 30, 50, new Fists(5));
         super.currentState = state;
 
         // Découpe des sprites

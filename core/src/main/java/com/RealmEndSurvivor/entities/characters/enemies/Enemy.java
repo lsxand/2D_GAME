@@ -20,6 +20,8 @@ public abstract class Enemy extends Character {
 
     private Player target;
     private final Vector2 toTarget = new Vector2();
+    private final float damageCooldown = 0.5f;
+    private float damageCooldownBuffer;
     protected float stateTime = 0f;
     protected State currentState = State.RUN;
     protected Body body;
@@ -27,13 +29,13 @@ public abstract class Enemy extends Character {
     protected final EnumMap<State, Animation<TextureRegion>> animations = new EnumMap<>(State.class);
 
     // Constructeur par défaut
-    public Enemy(World world, float x, float y, float speed, int maxHp, Integer width,
+    public Enemy(World world, Integer x, Integer y, float speed, Integer maxHp, Integer width,
             Integer height, Weapon weapon) {
         super(x, y, speed, maxHp, width, height, weapon);
         super.setCollisionType(CollisionType.ENEMY);
     }
 
-    private void updateToTarget(){
+    private void updateToTarget() {
         float targetCenterX = target.getPosition().x + target.getHitboxWidth() / 2f;
         float targetCenterY = target.getPosition().y + target.getHitboxHeight() / 2f;
         float myCenterX = getPosition().x + getHitboxWidth() / 2f;
@@ -49,7 +51,7 @@ public abstract class Enemy extends Character {
         updateToTarget();
         float dist = toTarget.len();
         if (dist <= getWeapon().getRange()) {
-            attack(toTarget); 
+            attack(toTarget);
         } else {
             setState(State.RUN);
         }
@@ -82,6 +84,11 @@ public abstract class Enemy extends Character {
                 onContact();
                 break;
             case DAMAGE:
+                if (damageCooldownBuffer > 0f) {
+                    damageCooldownBuffer -= delta;
+                } else {
+                    currentState = State.RUN;
+                }
                 break;
             case RUN:
                 moveToTarget();
@@ -109,8 +116,9 @@ public abstract class Enemy extends Character {
         if (currentState == State.ATTACK || currentState == State.DAMAGE
                 || currentState == State.DEATH) {
             body.setLinearVelocity(0f, 0f);
+            applyStateTransition(currentState, delta);
         }
-        applyStateTransition(currentState, delta);
+        applyStateTransition(State.RUN, delta);
     }
 
     // Nouvel état : l'animation repart du début. Même état : elle continue.
@@ -157,10 +165,9 @@ public abstract class Enemy extends Character {
                 changeState(State.DEATH);
             } else {
                 changeState(State.DAMAGE);
+                damageCooldownBuffer = damageCooldown;
             }
         }
     }
-
-    
 
 }

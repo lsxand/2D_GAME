@@ -7,7 +7,6 @@ import com.RealmEndSurvivor.entities.FactoryEnemy;
 import com.RealmEndSurvivor.entities.GameObject;
 import com.RealmEndSurvivor.entities.characters.Player;
 import com.RealmEndSurvivor.entities.characters.enemies.Enemy;
-import com.RealmEndSurvivor.entities.characters.enemies.TrashMob;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.math.Vector2;
