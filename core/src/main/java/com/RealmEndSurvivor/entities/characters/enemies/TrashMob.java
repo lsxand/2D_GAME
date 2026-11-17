@@ -1,5 +1,7 @@
 package com.RealmEndSurvivor.entities.characters.enemies;
 
+import java.util.Random;
+
 import com.RealmEndSurvivor.entities.characters.Character;
 import com.RealmEndSurvivor.world.B2DWorldCreator;
 import com.badlogic.gdx.graphics.Texture;
@@ -17,14 +19,16 @@ public class TrashMob extends Enemy {
     static final float SCALE = 2f;
     static final float DRAW_SIZE = 128f * SCALE; // 192
     static final float FEET_OFFSET_Y = 30f;
-    static final float START_X = 1500f; // futur Math.random in gameScreen
-    static final float START_Y = 1500f; // futur Math.random in gameScreen
+    private static  Random r = new Random();
+    private static  Integer START_X = 3840;
+    private static  Integer START_Y = 2160;
     private static final int HITBOX_WIDTH = 30;
     private static final int FEET_OFFSET = 0;
-    boolean facingLeft = false;
+    private boolean facingLeft = false;
+
 
     public TrashMob(World world) {
-        super(world, START_X, START_Y, 50f, 40, 5, 30, 80);
+        super(world, r.nextInt(START_X), r.nextInt(START_Y), 50f, 40, 5, 30, 80);
         // Découpe des sprites
         Texture sheet = new Texture("sprites/zombie/zombie_latest.png");
         sheet.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
@@ -39,7 +43,7 @@ public class TrashMob extends Enemy {
     }
 
     public TrashMob(World world, State state) {
-        super(world, 50, 50, 50f, 40, 5, 30, 80);
+        super(world, START_X, START_Y, 50f, 40, 5, 30, 80);
         super.currentState = state;
 
         // Découpe des sprites

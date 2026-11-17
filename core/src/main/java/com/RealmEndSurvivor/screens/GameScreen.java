@@ -1,5 +1,6 @@
 package com.RealmEndSurvivor.screens;
 
+import com.RealmEndSurvivor.entities.FactoryEnemy;
 import com.RealmEndSurvivor.entities.GameObject;
 import com.RealmEndSurvivor.entities.characters.enemies.Enemy;
 import com.RealmEndSurvivor.world.GameMap;

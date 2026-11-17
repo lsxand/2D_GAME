@@ -3,6 +3,7 @@ package com.RealmEndSurvivor.world;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.RealmEndSurvivor.entities.FactoryEnemy;
 import com.RealmEndSurvivor.entities.GameObject;
 import com.RealmEndSurvivor.entities.characters.Player;
 import com.RealmEndSurvivor.entities.characters.enemies.Enemy;
@@ -18,23 +19,14 @@ public class GameWorld {
     // Références vers le joueur ou listes d'entités créées par tes collègues
     private Player player;
     private List<Enemy> monsters = new ArrayList<>();
+    private FactoryEnemy Factory;
 
-
-
-
-
-    
-        // -------------------------------------------------------------------------- DEBUG HITBOX <
+    // --------------------------------------------------------------------------
+    // DEBUG HITBOX <
     public List<GameObject> gameObjects = new ArrayList<>();
     public ShapeRenderer shape = new ShapeRenderer();
-        // -------------------------------------------------------------------------- DEBUG HITBOX >
-
-
-
-
-
-
-
+    // --------------------------------------------------------------------------
+    // DEBUG HITBOX >
 
     public GameWorld(TiledMap map) {
         // 1. Initialisation du monde Box2D (pas de gravité donc vector null)
@@ -43,17 +35,17 @@ public class GameWorld {
 
         // 2. Création des murs de la map Tiled dans le monde physique
         B2DWorldCreator.createCollisions(world, map);
-
+        Factory = new FactoryEnemy(world);
         // 3. Initialisation du joueur
         player = new Player(world, spawnPosition.x, spawnPosition.y);
 
         // 4. Initialisation d'un mob pour les tests
-        TrashMob zombie = new TrashMob(world);
-        monsters.add(zombie);
+        monsters = Factory.setWaveMonsters();
 
         // 5. Inisialisation de la target pour tout les ennemis
         for (Enemy enemy : monsters) {
             enemy.setTarget(player);
+            gameObjects.add(enemy);
         }
 
 
@@ -61,7 +53,6 @@ public class GameWorld {
 
         // -------------------------------------------------------------------------- DEBUG HITBOX <
         gameObjects.add(player);
-        gameObjects.add(zombie);
         // -------------------------------------------------------------------------- DEBUG HITBOX >
 
 
