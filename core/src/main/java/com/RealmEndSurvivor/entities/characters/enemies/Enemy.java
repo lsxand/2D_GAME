@@ -1,6 +1,8 @@
 package com.RealmEndSurvivor.entities.characters.enemies;
 
+import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.List;
 
 import com.RealmEndSurvivor.entities.characters.Character;
 import com.RealmEndSurvivor.entities.characters.Player;
@@ -15,6 +17,8 @@ import com.badlogic.gdx.physics.box2d.PolygonShape;
 import com.badlogic.gdx.physics.box2d.World;
 
 public abstract class Enemy extends Character {
+
+    public static List<Enemy> allEnemyInstancied = new ArrayList<>();
 
     enum State {
         IDLE, RUN, ATTACK, DAMAGE, DEATH
@@ -35,6 +39,7 @@ public abstract class Enemy extends Character {
             Integer height, Weapon weapon) {
         super(x, y, speed, maxHp, width, height, weapon);
         super.setCollisionType(CollisionType.ENEMY);
+        allEnemyInstancied.add(this);
     }
 
     private void updateToTarget() {

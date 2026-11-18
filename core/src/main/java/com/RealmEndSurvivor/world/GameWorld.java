@@ -47,15 +47,9 @@ public class GameWorld {
             gameObjects.add(enemy);
         }
 
-
-
-
         // -------------------------------------------------------------------------- DEBUG HITBOX <
         gameObjects.add(player);
         // -------------------------------------------------------------------------- DEBUG HITBOX >
-
-
-
 
     }
 

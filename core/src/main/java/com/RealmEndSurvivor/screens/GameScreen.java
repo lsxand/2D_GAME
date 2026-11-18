@@ -94,6 +94,8 @@ public class GameScreen implements Screen {
         }
         batch.end();
 
+
+
         // --------------------------------------------------------------------------
         // DEBUG HITBOX <
         gameWorld.shape.setProjectionMatrix(camera.combined); // même caméra que le batch
