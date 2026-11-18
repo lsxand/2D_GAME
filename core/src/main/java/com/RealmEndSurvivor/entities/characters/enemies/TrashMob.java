@@ -3,13 +3,10 @@ package com.RealmEndSurvivor.entities.characters.enemies;
 import java.util.Random;
 
 import com.RealmEndSurvivor.weapons.Fists;
-import com.RealmEndSurvivor.world.B2DWorldCreator;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.physics.box2d.BodyDef;
-import com.badlogic.gdx.physics.box2d.PolygonShape;
 import com.badlogic.gdx.physics.box2d.World;
 import com.badlogic.gdx.utils.Array;
 
@@ -57,26 +54,6 @@ public class TrashMob extends Enemy {
         super.animations.put(State.DAMAGE, createAnimation(grid[5], 4, 0.10f, Animation.PlayMode.NORMAL));
         super.animations.put(State.DEATH, createAnimation(grid[7], 8, 0.12f, Animation.PlayMode.NORMAL));
         createBodyForm(world);
-    }
-
-    private void createBodyForm(World world) {
-        BodyDef bodyDef = new BodyDef();
-        bodyDef.type = BodyDef.BodyType.DynamicBody;
-        bodyDef.position.set(
-                (position.x + getHitboxWidth() / 2f) / B2DWorldCreator.PIXELS_PER_METER,
-                (position.y + getHitboxHeight() / 2f) / B2DWorldCreator.PIXELS_PER_METER);
-        bodyDef.fixedRotation = true;
-        body = world.createBody(bodyDef);
-
-        PolygonShape bodyShape = new PolygonShape();
-        bodyShape.setAsBox(
-                getHitboxWidth() / 2f / B2DWorldCreator.PIXELS_PER_METER,
-                getHitboxHeight() / 2f / B2DWorldCreator.PIXELS_PER_METER);
-        body.createFixture(bodyShape, 1f);
-
-        bodyShape.dispose();
-        body.setUserData(this);
-
     }
 
     /**

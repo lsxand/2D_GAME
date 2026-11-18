@@ -21,8 +21,8 @@ public abstract class GameObject {
 
     protected Vector2 position;
     protected Rectangle hitbox = null;
-    CollisionType collisionType;
-    boolean onCollision = true;
+    private CollisionType collisionType;
+    private boolean onCollision = true;
 
     public GameObject(float x, float y, Integer width, Integer height) {
         this.position = new Vector2(x, y);
@@ -95,5 +95,9 @@ public abstract class GameObject {
 
     public Rectangle getHitbox() {
         return hitbox;
+    }
+
+    protected void setCollision(boolean onCollision) {
+        this.onCollision = onCollision;
     }
 }

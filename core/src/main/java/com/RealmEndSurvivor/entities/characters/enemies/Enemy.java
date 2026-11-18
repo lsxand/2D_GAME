@@ -10,6 +10,8 @@ import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.Body;
+import com.badlogic.gdx.physics.box2d.BodyDef;
+import com.badlogic.gdx.physics.box2d.PolygonShape;
 import com.badlogic.gdx.physics.box2d.World;
 
 public abstract class Enemy extends Character {
@@ -85,6 +87,7 @@ public abstract class Enemy extends Character {
                 break;
             case DAMAGE:
                 if (damageCooldownBuffer > 0f) {
+                    body.setLinearVelocity(0, 0);
                     damageCooldownBuffer -= delta;
                 } else {
                     currentState = State.RUN;
@@ -136,7 +139,7 @@ public abstract class Enemy extends Character {
     }
 
     private void updateDeath(float delta) {
-        body.setLinearVelocity(0f, 0f);
+        die();
         stateTime += delta;
     }
 
@@ -168,6 +171,34 @@ public abstract class Enemy extends Character {
                 damageCooldownBuffer = damageCooldown;
             }
         }
+    }
+
+    public void die() {
+        body.setLinearVelocity(0f, 0f);
+        allObjectsInstanced.remove(this);
+        setCollision(false);
+        body.setActive(false);
+    }
+
+    protected  void createBodyForm(World world) {
+        BodyDef bodyDef = new BodyDef();
+        bodyDef.type = BodyDef.BodyType.DynamicBody;
+        bodyDef.position.set(
+                (position.x + getHitboxWidth() / 2f) / B2DWorldCreator.PIXELS_PER_METER,
+                (position.y + getHitboxHeight() / 2f) / B2DWorldCreator.PIXELS_PER_METER);
+        bodyDef.fixedRotation = true;
+        bodyDef.linearDamping = 10f;
+        body = world.createBody(bodyDef);
+
+        PolygonShape bodyShape = new PolygonShape();
+        bodyShape.setAsBox(
+                getHitboxWidth() / 2f / B2DWorldCreator.PIXELS_PER_METER,
+                getHitboxHeight() / 2f / B2DWorldCreator.PIXELS_PER_METER);
+        body.createFixture(bodyShape, 1f);
+
+        bodyShape.dispose();
+        body.setUserData(this);
+
     }
 
 }
