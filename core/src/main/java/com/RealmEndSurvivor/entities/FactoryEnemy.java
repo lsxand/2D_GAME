@@ -13,22 +13,12 @@ import com.badlogic.gdx.physics.box2d.World;
 public final class FactoryEnemy {
 
     private World world;
-    private Integer wave = 1;
 
     public FactoryEnemy(World world) {
         this.world = world;
     }
 
-    public void newWave() {
-        wave++;
-        setWaveMonsters();
-    }
-
-    public Integer getWave() {
-        return wave;
-    }
-
-    public List<Enemy> setWaveMonsters() {
+    public List<Enemy> setWaveMonsters(Integer wave) {
         List<Enemy> monsters = new ArrayList<>();
         if ((wave % 5) == 0) {
             monsters.add(new BossEnemy(world));
@@ -43,26 +33,5 @@ public final class FactoryEnemy {
         return monsters;
     }
 
-    public void nextWave() {
-        List<Enemy> monstersAlive = new ArrayList<>();
-
-        for (Enemy enemy : Enemy.allEnemyInstancied) {
-            if (enemy.isAlive()) {
-                monstersAlive.add(enemy);
-            }
-        }
-        if (monstersAlive.isEmpty()) {
-            newWave();
-        }
-    }
-
 }
 
-/**
- * Wave logic
- * 
- * if player !isAlive() -> return;
- * if allMonster in map !isAlive() -> newWave();
- * 
- * 
- */

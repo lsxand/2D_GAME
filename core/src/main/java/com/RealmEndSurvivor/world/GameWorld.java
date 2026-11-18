@@ -3,8 +3,8 @@ package com.RealmEndSurvivor.world;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.RealmEndSurvivor.entities.FactoryEnemy;
 import com.RealmEndSurvivor.entities.GameObject;
+import com.RealmEndSurvivor.entities.Wave;
 import com.RealmEndSurvivor.entities.characters.Player;
 import com.RealmEndSurvivor.entities.characters.enemies.Enemy;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
@@ -18,7 +18,7 @@ public class GameWorld {
     // Références vers le joueur ou listes d'entités créées par tes collègues
     private Player player;
     private List<Enemy> monsters = new ArrayList<>();
-    private FactoryEnemy Factory;
+    private Wave wave;
 
     // --------------------------------------------------------------------------
     // DEBUG HITBOX <
@@ -34,26 +34,26 @@ public class GameWorld {
 
         // 2. Création des murs de la map Tiled dans le monde physique
         B2DWorldCreator.createCollisions(world, map);
-        Factory = new FactoryEnemy(world);
         // 3. Initialisation du joueur
         player = new Player(world, spawnPosition.x, spawnPosition.y);
+        wave = new Wave(world);
 
-        // 4. Initialisation d'un mob pour les tests
-        monsters = Factory.setWaveMonsters();
-
-        // 5. Inisialisation de la target pour tout les ennemis
-        for (Enemy enemy : monsters) {
-            enemy.setTarget(player);
-            gameObjects.add(enemy);
-        }
-
-        // -------------------------------------------------------------------------- DEBUG HITBOX <
+        // --------------------------------------------------------------------------
+        // DEBUG HITBOX <
         gameObjects.add(player);
-        // -------------------------------------------------------------------------- DEBUG HITBOX >
+        // --------------------------------------------------------------------------
+        // DEBUG HITBOX >
 
     }
 
     public void update(float delta) {
+        // 1. Apparition d'une nouvelle vague
+        for (Enemy enemy : wave.update(delta, monsters.isEmpty())) {
+            enemy.setTarget(player); // corrige le bug n°2
+            monsters.add(enemy);
+            gameObjects.add(enemy);
+        }
+
         // Fait avancer la physique Box2D
         player.update(delta);
         for (Enemy enemy : monsters) {
@@ -65,6 +65,15 @@ public class GameWorld {
         for (Enemy enemy : monsters) {
             enemy.syncPositionFromPhysics();
         }
+        // 4. Nettoyage, APRÈS la boucle (corrige le bug n°1)
+        monsters.removeIf(enemy -> {
+            if (!enemy.isAlive() && enemy.isDeathAnimationFinished()) {
+                gameObjects.remove(enemy);
+                world.destroyBody(enemy.getBody()); // libère le corps Box2D
+                return true;
+            }
+            return false;
+        });
     }
 
     public World getWorld() {

@@ -1,0 +1,51 @@
+package com.RealmEndSurvivor.entities;
+
+import java.util.Collections;
+import java.util.List;
+
+import com.RealmEndSurvivor.entities.characters.enemies.Enemy;
+import com.badlogic.gdx.physics.box2d.World;
+
+public class Wave {
+    private enum State { COOLDOWN, FIGHTING }
+
+    private static final float TIME_BETWEEN_WAVES = 10f;
+
+    private final FactoryEnemy factory;
+    private int waveNumber = 0;
+    private float timer = 3f;            // délai avant la 1re vague
+    private State state = State.COOLDOWN;
+
+    public Wave(World world) {
+        this.factory = new FactoryEnemy(world);
+    }
+
+    /** Renvoie les ennemis à faire apparaître (souvent une liste vide). */
+    public List<Enemy> update(float delta, boolean noEnemyLeft) {
+        switch (state) {
+            case FIGHTING:
+                if (noEnemyLeft) {
+                    state = State.COOLDOWN;
+                    timer = TIME_BETWEEN_WAVES;
+                }
+                break;
+            case COOLDOWN:
+                timer -= delta;
+                if (timer <= 0f) {
+                    state = State.FIGHTING;
+                    waveNumber++;
+                    return factory.setWaveMonsters(waveNumber);
+                }
+                break;
+        }
+        return Collections.emptyList();
+    }
+
+    public int getWaveNumber() {
+        return waveNumber;
+    }
+
+    public float getTimer() {
+        return timer;
+    }
+}

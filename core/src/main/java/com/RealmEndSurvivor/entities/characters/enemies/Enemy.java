@@ -178,6 +178,15 @@ public abstract class Enemy extends Character {
         }
     }
 
+    public boolean isDeathAnimationFinished() {
+        return currentState == State.DEATH
+                && animations.get(State.DEATH).isAnimationFinished(stateTime);
+    }
+
+    public Body getBody() {
+        return body;
+    }
+
     public void die() {
         body.setLinearVelocity(0f, 0f);
         allObjectsInstanced.remove(this);
@@ -185,7 +194,7 @@ public abstract class Enemy extends Character {
         body.setActive(false);
     }
 
-    protected  void createBodyForm(World world) {
+    protected void createBodyForm(World world) {
         BodyDef bodyDef = new BodyDef();
         bodyDef.type = BodyDef.BodyType.DynamicBody;
         bodyDef.position.set(
