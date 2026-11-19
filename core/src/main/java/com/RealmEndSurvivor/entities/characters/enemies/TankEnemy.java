@@ -40,23 +40,6 @@ public class TankEnemy extends Enemy {
         createBodyForm(world);
     }
 
-    public TankEnemy(World world, State state) {
-        super(world, r.nextInt(START_X), r.nextInt(START_Y), 50f, 100, 15, 120, new Fists(15));
-        super.currentState = state;
-
-        // Découpe des sprites
-        Texture sheet = new Texture("sprites/enemy/tank_sprite_sheet.png");
-        sheet.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
-        TextureRegion[][] grid = TextureRegion.split(sheet, FRAME_SIZE, FRAME_SIZE);
-
-        animations.put(State.IDLE, createAnimation(grid[0], 4, 0.25f, Animation.PlayMode.LOOP));
-        animations.put(State.RUN, createAnimation(grid[1], 4, 0.07f, Animation.PlayMode.LOOP));
-        animations.put(State.ATTACK, createAnimation(grid[2], 4, 0.05f, Animation.PlayMode.NORMAL));
-        animations.put(State.DAMAGE, createAnimation(grid[3], 4, 0.10f, Animation.PlayMode.NORMAL));
-        animations.put(State.DEATH, createAnimation(grid[4], 4, 0.12f, Animation.PlayMode.NORMAL));
-        createBodyForm(world);
-    }
-
     /**
      * Construit une animation à partir d'une ligne de la spritesheet.
      *

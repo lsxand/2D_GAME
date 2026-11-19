@@ -10,51 +10,31 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.physics.box2d.World;
 import com.badlogic.gdx.utils.Array;
 
-public class BossEnemy extends Enemy{
+public class BossEnemy extends Enemy {
     // ------------------------- FRAME À VOIR
-    static final int FRAME_SIZE = 128;
-    static final float SCALE = 2f;
-    static final float DRAW_SIZE = 128f * SCALE; // 192
-    static final float FEET_OFFSET_Y = 30f;
+    static final int FRAME_SIZE = 160; // taille d'une case de boss_sprite_sheet.png
+    static final float RENDER_SCALE = 2f;
+    static final float DRAW_SIZE = FRAME_SIZE * RENDER_SCALE; // 320
     private static final int HITBOX_WIDTH = 30;
-    private static final int FEET_OFFSET = 0;
+    private static final int FEET_OFFSET = 6; // les pieds sont à 6 px du bas de chaque case
     // ------------------------- FRAME À VOIR
 
     private static Random r = new Random();
     private static Integer START_X = 3840;
     private static Integer START_Y = 2160;
-    private boolean facingLeft = false;
 
-    
     public BossEnemy(World world) {
-        super(world, r.nextInt(START_X), r.nextInt(START_Y), 50f, 100, 15, 45, new Fists(25));
+        super(world, r.nextInt(START_X), r.nextInt(START_Y), 30f, 100, 15, 45, new Fists(25));
         // Découpe des sprites
-        Texture sheet = new Texture("");
-        sheet.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Linear);
-        TextureRegion[][] grid = TextureRegion.split(sheet, FRAME_SIZE, FRAME_SIZE);
-
-        animations.put(State.IDLE, createAnimation(grid[0], 4, 0.25f, Animation.PlayMode.LOOP));
-        animations.put(State.RUN, createAnimation(grid[1], 4, 0.15f, Animation.PlayMode.LOOP));
-        animations.put(State.ATTACK, createAnimation(grid[2], 4, 0.05f, Animation.PlayMode.NORMAL));
-        animations.put(State.DAMAGE, createAnimation(grid[3], 4, 0.10f, Animation.PlayMode.NORMAL));
-        animations.put(State.DEATH, createAnimation(grid[4], 4, 0.12f, Animation.PlayMode.NORMAL));
-        createBodyForm(world);
-    }
-
-    public BossEnemy(World world, State state) {
-        super(world, r.nextInt(START_X), r.nextInt(START_Y), 50f, 100, 15, 120, new Fists(25));
-        super.currentState = state;
-
-        // Découpe des sprites
-        Texture sheet = new Texture("");
+        Texture sheet = new Texture("sprites/enemy/boss_sprite_sheet.png");
         sheet.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
         TextureRegion[][] grid = TextureRegion.split(sheet, FRAME_SIZE, FRAME_SIZE);
 
-        animations.put(State.IDLE, createAnimation(grid[0], 4, 0.25f, Animation.PlayMode.LOOP));
-        animations.put(State.RUN, createAnimation(grid[1], 4, 0.07f, Animation.PlayMode.LOOP));
-        animations.put(State.ATTACK, createAnimation(grid[2], 4, 0.05f, Animation.PlayMode.NORMAL));
-        animations.put(State.DAMAGE, createAnimation(grid[3], 4, 0.10f, Animation.PlayMode.NORMAL));
-        animations.put(State.DEATH, createAnimation(grid[4], 4, 0.12f, Animation.PlayMode.NORMAL));
+        animations.put(State.IDLE, createAnimation(grid[0], 8, 0.25f, Animation.PlayMode.LOOP));
+        animations.put(State.RUN, createAnimation(grid[1], 8, 0.15f, Animation.PlayMode.LOOP));
+        animations.put(State.ATTACK, createAnimation(grid[2], 8, 0.05f, Animation.PlayMode.NORMAL));
+        animations.put(State.DAMAGE, createAnimation(grid[3], 8, 0.10f, Animation.PlayMode.NORMAL));
+        animations.put(State.DEATH, createAnimation(grid[4], 8, 0.12f, Animation.PlayMode.NORMAL));
         createBodyForm(world);
     }
 
@@ -89,12 +69,14 @@ public class BossEnemy extends Enemy{
     public void render(SpriteBatch batch) {
         TextureRegion currentFrame = animations.get(currentState).getKeyFrame(stateTime);
 
-        float spriteX = position.x + HITBOX_WIDTH / 2f - DRAW_SIZE / 4f;
-        float spriteY = position.y - FEET_OFFSET * SCALE;
-        // // Une largeur négative dessine le sprite en miroir, de droite à gauche :
-        // // il faut donc décaler le point de départ de la largeur du sprite.
-        float drawX = facingLeft ? spriteX + DRAW_SIZE : spriteX;
+        float spriteX = position.x + HITBOX_WIDTH / 2f - DRAW_SIZE / 2f;
+        float spriteY = position.y - FEET_OFFSET * RENDER_SCALE;
+        // Une largeur négative dessine le sprite en miroir, de droite à gauche :
+        // il faut donc décaler le point de départ de la largeur du sprite.
+        boolean flip = isFacingLeft();
+        float drawWidth = flip ? -DRAW_SIZE : DRAW_SIZE;
+        float drawX = flip ? spriteX + DRAW_SIZE : spriteX;
 
-        batch.draw(currentFrame, drawX, spriteY);
+        batch.draw(currentFrame, drawX, spriteY, drawWidth, DRAW_SIZE);
     }
 }
