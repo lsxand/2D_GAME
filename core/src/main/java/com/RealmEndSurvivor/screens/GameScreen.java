@@ -30,8 +30,8 @@ public class GameScreen implements Screen {
     private Box2DDebugRenderer debugRenderer;
 
     // Définition des dimensions du monde (4x 1080p en configuration 2x2)
-    private static final float WORLD_WIDTH = 3840f;
-    private static final float WORLD_HEIGHT = 2160f;
+    public static final float WORLD_WIDTH = 3840f;
+    public static final float WORLD_HEIGHT = 2160f;
 
     // Dimensions de la "fenêtre cible" visible par le joueur à l'écran (ex: 1080p
     // standard)
