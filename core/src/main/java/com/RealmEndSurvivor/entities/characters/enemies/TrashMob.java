@@ -13,16 +13,14 @@ import com.badlogic.gdx.utils.Array;
 public class TrashMob extends Enemy {
 
     static final int FRAME_SIZE = 128;
-    static final float SCALE = 2f;
-    static final float DRAW_SIZE = 128f * SCALE; // 192
+    static final float RENDER_SCALE = 1f;
+    static final float DRAW_SIZE = FRAME_SIZE * RENDER_SCALE; // 192
     static final float FEET_OFFSET_Y = 30f;
     private static  Random r = new Random();
     private static  Integer START_X = 3840;
     private static  Integer START_Y = 2160;
     private static final int HITBOX_WIDTH = 30;
     private static final int FEET_OFFSET = 0;
-    private boolean facingLeft = false;
-
 
     public TrashMob(World world) {
         this(world, r.nextInt(START_X), r.nextInt(START_Y));
@@ -40,23 +38,6 @@ public class TrashMob extends Enemy {
         animations.put(State.ATTACK, createAnimation(grid[3], 4, 0.05f, Animation.PlayMode.NORMAL));
         animations.put(State.DAMAGE, createAnimation(grid[4], 4, 0.10f, Animation.PlayMode.NORMAL));
         animations.put(State.DEATH, createAnimation(grid[5], 8, 0.12f, Animation.PlayMode.NORMAL));
-        createBodyForm(world);
-    }
-
-    public TrashMob(World world, State state) {
-        super(world, r.nextInt(START_X), r.nextInt(START_Y), 50f, 40, 30, 50, new Fists(5));
-        super.currentState = state;
-
-        // Découpe des sprites
-        Texture sheet = new Texture("sprites/zombie/zombie_latest.png");
-        sheet.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
-        TextureRegion[][] grid = TextureRegion.split(sheet, FRAME_SIZE, FRAME_SIZE);
-
-        super.animations.put(State.IDLE, createAnimation(grid[0], 6, 0.25f, Animation.PlayMode.LOOP));
-        super.animations.put(State.RUN, createAnimation(grid[2], 8, 0.07f, Animation.PlayMode.LOOP));
-        super.animations.put(State.ATTACK, createAnimation(grid[3], 7, 0.05f, Animation.PlayMode.NORMAL));
-        super.animations.put(State.DAMAGE, createAnimation(grid[5], 4, 0.10f, Animation.PlayMode.NORMAL));
-        super.animations.put(State.DEATH, createAnimation(grid[7], 8, 0.12f, Animation.PlayMode.NORMAL));
         createBodyForm(world);
     }
 
@@ -87,16 +68,19 @@ public class TrashMob extends Enemy {
      * Dessine la frame actuelle de l'animation, retournée si le joueur regarde à
      * gauche.
      */
+
     @Override
     public void render(SpriteBatch batch) {
         TextureRegion currentFrame = animations.get(currentState).getKeyFrame(stateTime);
 
-        float spriteX = position.x + HITBOX_WIDTH / 2f - DRAW_SIZE / 4f;
-        float spriteY = position.y - FEET_OFFSET * SCALE;
-        // // Une largeur négative dessine le sprite en miroir, de droite à gauche :
-        // // il faut donc décaler le point de départ de la largeur du sprite.
-        float drawX = facingLeft ? spriteX + DRAW_SIZE : spriteX;
+        float spriteX = position.x + HITBOX_WIDTH / 2f - DRAW_SIZE / 2f;
+        float spriteY = position.y - FEET_OFFSET * RENDER_SCALE;
+        // Une largeur négative dessine le sprite en miroir, de droite à gauche :
+        // il faut donc décaler le point de départ de la largeur du sprite.
+        boolean flip = isFacingLeft();
+        float drawWidth = flip ? -DRAW_SIZE : DRAW_SIZE;
+        float drawX = flip ? spriteX + DRAW_SIZE : spriteX;
 
-        batch.draw(currentFrame, drawX, spriteY);
+        batch.draw(currentFrame, drawX, spriteY, drawWidth, DRAW_SIZE);
     }
 }

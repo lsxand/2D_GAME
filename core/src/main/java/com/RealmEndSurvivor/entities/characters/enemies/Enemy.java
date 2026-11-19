@@ -8,6 +8,8 @@ import com.RealmEndSurvivor.entities.characters.Character;
 import com.RealmEndSurvivor.entities.characters.Player;
 import com.RealmEndSurvivor.weapons.Weapon;
 import com.RealmEndSurvivor.world.B2DWorldCreator;
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
@@ -31,7 +33,7 @@ public abstract class Enemy extends Character {
     protected float stateTime = 0f;
     protected State currentState = State.RUN;
     protected Body body;
-
+    private boolean facingLeft = false;
     protected final EnumMap<State, Animation<TextureRegion>> animations = new EnumMap<>(State.class);
 
     // Constructeur par défaut
@@ -58,7 +60,9 @@ public abstract class Enemy extends Character {
         updateToTarget();
         float dist = toTarget.len();
         if (dist <= getWeapon().getRange()) {
-            attack(toTarget);
+            if (attack(toTarget)) {
+                stateTime = 0f;
+            }
         } else {
             setState(State.RUN);
         }
@@ -82,7 +86,9 @@ public abstract class Enemy extends Character {
      * @param delta temps écoulé depuis la dernière frame, en secondes
      */
     public void update(Player player, float delta) {
+        updateFacing();
         updateFightTimer(delta);
+        stateTime += delta;
         switch (currentState) {
             case DEATH:
                 updateDeath(delta);
@@ -95,7 +101,7 @@ public abstract class Enemy extends Character {
                     body.setLinearVelocity(0, 0);
                     damageCooldownBuffer -= delta;
                 } else {
-                    currentState = State.RUN;
+                    changeState(State.RUN);
                 }
                 break;
             case RUN:
@@ -145,7 +151,6 @@ public abstract class Enemy extends Character {
 
     private void updateDeath(float delta) {
         die();
-        stateTime += delta;
     }
 
     public void syncPositionFromPhysics() {
@@ -154,8 +159,27 @@ public abstract class Enemy extends Character {
         updateHitbox();
     }
 
+    private void updateFacing() {
+        float vx = body.getLinearVelocity().x;
+        if (currentState == State.ATTACK && target != null) {
+            updateToTarget();
+            if (Math.abs(toTarget.x) > 0.5f) {
+                facingLeft = toTarget.x < 0f;   // regarde le joueur
+            }
+        } else if (Math.abs(vx) > 0.01f) {
+            facingLeft = vx < 0f;               // regarde où il marche
+        }
+        // sinon : on garde la direction précédente
+    }
+
+    public boolean isFacingLeft() {
+        return facingLeft;
+    }
+
     public void setState(State state) {
-        this.currentState = state;
+        if (currentState != state) {
+            changeState(state);
+        }
     }
 
     /**
@@ -182,6 +206,14 @@ public abstract class Enemy extends Character {
         return currentState == State.DEATH
                 && animations.get(State.DEATH).isAnimationFinished(stateTime);
     }
+
+    // private Animation<TextureRegion> getCurrentAnimation() {
+    // return animations.get(currentState);
+    // }
+    // // Animation terminée générique
+    // private boolean isAnimationFinished() {
+    // return getCurrentAnimation().isAnimationFinished(stateTime);
+    // }
 
     public Body getBody() {
         return body;
