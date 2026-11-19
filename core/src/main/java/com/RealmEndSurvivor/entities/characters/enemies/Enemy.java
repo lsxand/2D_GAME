@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 
+import com.RealmEndSurvivor.ai.FlowField;
 import com.RealmEndSurvivor.entities.characters.Character;
 import com.RealmEndSurvivor.entities.characters.Player;
 import com.RealmEndSurvivor.weapons.Weapon;
@@ -25,6 +26,8 @@ public abstract class Enemy extends Character {
     }
 
     private Player target;
+    private FlowField flowField; // carte des distances partagée, donnée par GameWorld
+    private final Vector2 direction = new Vector2();
     private final Vector2 toTarget = new Vector2();
     private final float damageCooldown = 0.5f;
     private float damageCooldownBuffer;
@@ -74,6 +77,10 @@ public abstract class Enemy extends Character {
         this.target = target;
     }
 
+    public void setFlowField(FlowField flowField) {
+        this.flowField = flowField;
+    }
+
     /**
      * Met à jour le joueur selon son état actuel.
      * Un seul bloc s'exécute par frame : un joueur mort ou en pleine action
@@ -113,7 +120,14 @@ public abstract class Enemy extends Character {
         float speed = getSpeed() / B2DWorldCreator.PIXELS_PER_METER;
 
         if (dist > getWeapon().getRange() && !collidesWith(target)) {
-            body.setLinearVelocity(toTarget.x / dist * speed, toTarget.y / dist * speed);
+            float myCenterX = getPosition().x + getHitboxWidth() / 2f;
+            float myCenterY = getPosition().y + getHitboxHeight() / 2f;
+            // Suit la carte des distances pour contourner les murs.
+            // Pas de chemin connu (même case que le joueur) : tout droit vers lui.
+            if (flowField == null || !flowField.getDirection(myCenterX, myCenterY, direction)) {
+                direction.set(toTarget).nor();
+            }
+            body.setLinearVelocity(direction.x * speed, direction.y * speed);
         } else {
             body.setLinearVelocity(0f, 0f);
             setState(State.ATTACK);
@@ -212,7 +226,5 @@ public abstract class Enemy extends Character {
 
         bodyShape.dispose();
         body.setUserData(this);
-
     }
-
 }
