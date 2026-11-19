@@ -1,25 +1,33 @@
 package com.RealmEndSurvivor.entities.characters.enemies;
 
+import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.List;
 
 import com.RealmEndSurvivor.entities.characters.Character;
 import com.RealmEndSurvivor.entities.characters.Player;
+import com.RealmEndSurvivor.weapons.Weapon;
 import com.RealmEndSurvivor.world.B2DWorldCreator;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.Body;
+import com.badlogic.gdx.physics.box2d.BodyDef;
+import com.badlogic.gdx.physics.box2d.PolygonShape;
 import com.badlogic.gdx.physics.box2d.World;
 
 public abstract class Enemy extends Character {
+
+    public static List<Enemy> allEnemyInstancied = new ArrayList<>();
 
     enum State {
         IDLE, RUN, ATTACK, DAMAGE, DEATH
     }
 
     private Player target;
-    private float rangeAttack = 50f;
-    private Integer damage;
+    private final Vector2 toTarget = new Vector2();
+    private final float damageCooldown = 0.5f;
+    private float damageCooldownBuffer;
     protected float stateTime = 0f;
     protected State currentState = State.RUN;
     protected Body body;
@@ -27,29 +35,30 @@ public abstract class Enemy extends Character {
     protected final EnumMap<State, Animation<TextureRegion>> animations = new EnumMap<>(State.class);
 
     // Constructeur par défaut
-    public Enemy(World world, float x, float y, float speed, int maxHp, Integer damage, Integer width,
-            Integer height) {
-        super(x, y, speed, maxHp, width, height);
-        this.damage = damage;
+    public Enemy(World world, Integer x, Integer y, float speed, Integer maxHp, Integer width,
+            Integer height, Weapon weapon) {
+        super(x, y, speed, maxHp, width, height, weapon);
         super.setCollisionType(CollisionType.ENEMY);
-
+        allEnemyInstancied.add(this);
     }
 
-    @Override
-    protected void attack(Character player) {
-        player.takeDamage(damage);
+    private void updateToTarget() {
+        float targetCenterX = target.getPosition().x + target.getHitboxWidth() / 2f;
+        float targetCenterY = target.getPosition().y + target.getHitboxHeight() / 2f;
+        float myCenterX = getPosition().x + getHitboxWidth() / 2f;
+        float myCenterY = getPosition().y + getHitboxHeight() / 2f;
+        toTarget.set(targetCenterX - myCenterX, targetCenterY - myCenterY);
     }
 
     // Si le monstre est proche de la cible
     public void onContact() {
-        float dist = getPosition().dst(target.getPosition());
-        if (target == null
-                || !target.isAlive()
-                || !isAlive()) {
+        if (target == null || !target.isAlive() || !isAlive()) {
             return;
         }
-        if (dist <= rangeAttack) {
-            attack(target); // Call attack method to inflict damage to the target
+        updateToTarget();
+        float dist = toTarget.len();
+        if (dist <= getWeapon().getRange()) {
+            attack(toTarget);
         } else {
             setState(State.RUN);
         }
@@ -63,10 +72,6 @@ public abstract class Enemy extends Character {
     // SET target attribut
     public void setTarget(Player target) {
         this.target = target;
-    }
-
-    public void setDamage(Integer damage) {
-        this.damage = damage;
     }
 
     /**
@@ -86,6 +91,12 @@ public abstract class Enemy extends Character {
                 onContact();
                 break;
             case DAMAGE:
+                if (damageCooldownBuffer > 0f) {
+                    body.setLinearVelocity(0, 0);
+                    damageCooldownBuffer -= delta;
+                } else {
+                    currentState = State.RUN;
+                }
                 break;
             case RUN:
                 moveToTarget();
@@ -97,10 +108,12 @@ public abstract class Enemy extends Character {
     }
 
     private void moveToTarget() {
-        Vector2 direction = target.getPosition().cpy().sub(position);
-        if (direction.len() > rangeAttack && !collidesWith(target)) {
-            direction.nor().scl(getSpeed() / B2DWorldCreator.PIXELS_PER_METER);
-            body.setLinearVelocity(direction);
+        updateToTarget();
+        float dist = toTarget.len();
+        float speed = getSpeed() / B2DWorldCreator.PIXELS_PER_METER;
+
+        if (dist > getWeapon().getRange() && !collidesWith(target)) {
+            body.setLinearVelocity(toTarget.x / dist * speed, toTarget.y / dist * speed);
         } else {
             body.setLinearVelocity(0f, 0f);
             setState(State.ATTACK);
@@ -111,8 +124,9 @@ public abstract class Enemy extends Character {
         if (currentState == State.ATTACK || currentState == State.DAMAGE
                 || currentState == State.DEATH) {
             body.setLinearVelocity(0f, 0f);
+            applyStateTransition(currentState, delta);
         }
-        applyStateTransition(currentState, delta);
+        applyStateTransition(State.RUN, delta);
     }
 
     // Nouvel état : l'animation repart du début. Même état : elle continue.
@@ -130,7 +144,7 @@ public abstract class Enemy extends Character {
     }
 
     private void updateDeath(float delta) {
-        body.setLinearVelocity(0f, 0f);
+        die();
         stateTime += delta;
     }
 
@@ -159,10 +173,46 @@ public abstract class Enemy extends Character {
                 changeState(State.DEATH);
             } else {
                 changeState(State.DAMAGE);
+                damageCooldownBuffer = damageCooldown;
             }
         }
     }
 
-    
+    public boolean isDeathAnimationFinished() {
+        return currentState == State.DEATH
+                && animations.get(State.DEATH).isAnimationFinished(stateTime);
+    }
+
+    public Body getBody() {
+        return body;
+    }
+
+    public void die() {
+        body.setLinearVelocity(0f, 0f);
+        allObjectsInstanced.remove(this);
+        setCollision(false);
+        body.setActive(false);
+    }
+
+    protected void createBodyForm(World world) {
+        BodyDef bodyDef = new BodyDef();
+        bodyDef.type = BodyDef.BodyType.DynamicBody;
+        bodyDef.position.set(
+                (position.x + getHitboxWidth() / 2f) / B2DWorldCreator.PIXELS_PER_METER,
+                (position.y + getHitboxHeight() / 2f) / B2DWorldCreator.PIXELS_PER_METER);
+        bodyDef.fixedRotation = true;
+        bodyDef.linearDamping = 10f;
+        body = world.createBody(bodyDef);
+
+        PolygonShape bodyShape = new PolygonShape();
+        bodyShape.setAsBox(
+                getHitboxWidth() / 2f / B2DWorldCreator.PIXELS_PER_METER,
+                getHitboxHeight() / 2f / B2DWorldCreator.PIXELS_PER_METER);
+        body.createFixture(bodyShape, 1f);
+
+        bodyShape.dispose();
+        body.setUserData(this);
+
+    }
 
 }

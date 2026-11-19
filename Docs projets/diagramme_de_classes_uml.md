@@ -2,6 +2,13 @@
 
 Ce document présente l'architecture orientée objet du jeu **Realm's End Survivor** développée en Java.
 
+
+
+Diagramme usecase
+
+
+
+
 ## Diagramme de Classes 
 
 ```mermaid
