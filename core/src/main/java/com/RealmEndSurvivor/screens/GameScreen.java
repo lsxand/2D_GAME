@@ -4,7 +4,9 @@ import com.RealmEndSurvivor.entities.GameObject;
 import com.RealmEndSurvivor.entities.characters.enemies.Enemy;
 import com.RealmEndSurvivor.world.GameMap;
 import com.RealmEndSurvivor.world.GameWorld;
+import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
@@ -21,11 +23,13 @@ import com.RealmEndSurvivor.entities.characters.Character;
  */
 public class GameScreen implements Screen {
 
+    private final Game game;
     private SpriteBatch batch;
     private OrthographicCamera camera;
     private GameMap gameMap;
     private GameWorld gameWorld;
     private GameHud gameHud;
+    private PauseScreen pauseScreen;
 
     private Box2DDebugRenderer debugRenderer;
 
@@ -38,8 +42,16 @@ public class GameScreen implements Screen {
     private static final float VIEW_WIDTH = 1920f;
     private static final float VIEW_HEIGHT = 1080f;
 
+    public GameScreen(Game game) {
+        this.game = game;
+    }
+
     @Override
     public void show() {
+        if (batch != null) {
+            return;
+        }
+
         batch = new SpriteBatch();
         camera = new OrthographicCamera();
         camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
@@ -52,6 +64,7 @@ public class GameScreen implements Screen {
         gameHud = new GameHud(batch, gameWorld.getPlayer());
 
         debugRenderer = new Box2DDebugRenderer();
+        pauseScreen = new PauseScreen(game, this);
     }
 
     private void handleCameraMovement() {
@@ -68,6 +81,11 @@ public class GameScreen implements Screen {
 
     @Override
     public void render(float delta) {
+        if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
+            game.setScreen(pauseScreen);
+            return;
+        }
+
         // Nettoyer l'écran
         Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
