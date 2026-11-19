@@ -25,7 +25,11 @@ public class TrashMob extends Enemy {
 
 
     public TrashMob(World world) {
-        super(world, r.nextInt(START_X), r.nextInt(START_Y), 50f, 40, 30, 50, new Fists(5));
+        this(world, r.nextInt(START_X), r.nextInt(START_Y));
+    }
+
+    public TrashMob(World world, int x, int y) {
+        super(world, x, y, 50f, 40, 30, 50, new Fists(5));
         // Découpe des sprites
         Texture sheet = new Texture("sprites/enemy/trashmob_sprite_sheet.png");
         sheet.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);

@@ -93,4 +93,8 @@ public class GameWorld {
         return monsters;
     }
 
+    public int getWaveNumber() {
+        return wave.getWaveNumber();
+    }
+
 }

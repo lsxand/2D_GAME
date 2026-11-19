@@ -10,6 +10,7 @@ import com.badlogic.gdx.maps.objects.RectangleMapObject;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.math.Polygon;
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Intersector;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.Body;
 import com.badlogic.gdx.physics.box2d.BodyDef;
@@ -38,6 +39,9 @@ public class B2DWorldCreator {
         if (collisionLayer == null) {
             throw new IllegalArgumentException("La carte Tiled ne contient pas de couche 'collision'.");
         }
+
+        obstacleRects.clear();
+        obstaclePolys.clear();
 
         for (MapObject object : collisionLayer.getObjects()) {
             Shape shape;
@@ -117,20 +121,44 @@ public class B2DWorldCreator {
 
     public static boolean isAreaFree(float x, float y, float w, float h) {
         Rectangle area = new Rectangle(x, y, w, h);
-        for (Rectangle r : obstacleRects) {
-            if (r.overlaps(area))
+        for (Rectangle obstacle : obstacleRects) {
+            if (obstacle.overlaps(area)) {
                 return false;
-        }
-        // Je teste les 4 coins et le centre de la hitbox
-        float[][] pts = { { x, y }, { x + w, y }, { x, y + h }, { x + w, y + h }, { x + w / 2, y + h / 2 } };
-        for (Polygon p : obstaclePolys) {
-            if (!p.getBoundingRectangle().overlaps(area))
-                continue; // élimine vite les polygones loin
-            for (float[] pt : pts) {
-                if (p.contains(pt[0], pt[1]))
-                    return false; // contains utilise les sommets transformés
             }
         }
+
+        Vector2 intersection = new Vector2();
+        for (Polygon polygon : obstaclePolys) {
+            if (!polygon.getBoundingRectangle().overlaps(area)) {
+                continue;
+            }
+
+            if (polygon.contains(x, y)
+                    || polygon.contains(x + w, y)
+                    || polygon.contains(x, y + h)
+                    || polygon.contains(x + w, y + h)
+                    || polygon.contains(x + w / 2f, y + h / 2f)) {
+                return false;
+            }
+
+            float[] vertices = polygon.getTransformedVertices();
+            int vertexCount = vertices.length / 2;
+            for (int i = 0; i < vertexCount; i++) {
+                float ax = vertices[2 * i];
+                float ay = vertices[2 * i + 1];
+                float bx = vertices[2 * ((i + 1) % vertexCount)];
+                float by = vertices[2 * ((i + 1) % vertexCount) + 1];
+
+                if (area.contains(ax, ay)
+                        || Intersector.intersectSegments(ax, ay, bx, by, x, y, x + w, y, intersection)
+                        || Intersector.intersectSegments(ax, ay, bx, by, x + w, y, x + w, y + h, intersection)
+                        || Intersector.intersectSegments(ax, ay, bx, by, x + w, y + h, x, y + h, intersection)
+                        || Intersector.intersectSegments(ax, ay, bx, by, x, y + h, x, y, intersection)) {
+                    return false;
+                }
+            }
+        }
+
         return true;
     }
 }
