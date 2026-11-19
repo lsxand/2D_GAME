@@ -60,7 +60,9 @@ public abstract class Enemy extends Character {
         updateToTarget();
         float dist = toTarget.len();
         if (dist <= getWeapon().getRange()) {
-            attack(toTarget);
+            if (attack(toTarget)) {
+                stateTime = 0f;
+            }
         } else {
             setState(State.RUN);
         }
@@ -84,7 +86,7 @@ public abstract class Enemy extends Character {
      * @param delta temps écoulé depuis la dernière frame, en secondes
      */
     public void update(Player player, float delta) {
-        updateFacing();
+        updateFacingLeft();
         updateFightTimer(delta);
         stateTime += delta;
         switch (currentState) {
@@ -137,6 +139,8 @@ public abstract class Enemy extends Character {
     private void applyStateTransition(State newState, float delta) {
         if (currentState != newState) {
             changeState(newState);
+        } else {
+            stateTime += delta;
         }
     }
 
@@ -155,7 +159,7 @@ public abstract class Enemy extends Character {
         updateHitbox();
     }
 
-    public boolean updateFacing() {
+    public boolean updateFacingLeft() {
         float vx = body.getLinearVelocity().x;
         if (vx < -0.01f) {
             return true;
@@ -194,6 +198,14 @@ public abstract class Enemy extends Character {
         return currentState == State.DEATH
                 && animations.get(State.DEATH).isAnimationFinished(stateTime);
     }
+
+    // private Animation<TextureRegion> getCurrentAnimation() {
+    //     return animations.get(currentState);
+    // }
+    // // Animation terminée générique
+    // private boolean isAnimationFinished() {
+    //     return getCurrentAnimation().isAnimationFinished(stateTime);
+    // }
 
     public Body getBody() {
         return body;

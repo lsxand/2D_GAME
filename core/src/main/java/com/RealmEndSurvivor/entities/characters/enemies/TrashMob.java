@@ -2,7 +2,6 @@ package com.RealmEndSurvivor.entities.characters.enemies;
 
 import java.util.Random;
 
-import com.RealmEndSurvivor.entities.characters.Player.Facing;
 import com.RealmEndSurvivor.weapons.Fists;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
@@ -74,7 +73,7 @@ public class TrashMob extends Enemy {
         float spriteY = position.y - FEET_OFFSET * RENDER_SCALE;
         // Une largeur négative dessine le sprite en miroir, de droite à gauche :
         // il faut donc décaler le point de départ de la largeur du sprite.
-        boolean flip = updateFacing();
+        boolean flip = updateFacingLeft();
         float drawWidth = flip ? -DRAW_SIZE : DRAW_SIZE;
         float drawX = flip ? spriteX + DRAW_SIZE : spriteX;
 
