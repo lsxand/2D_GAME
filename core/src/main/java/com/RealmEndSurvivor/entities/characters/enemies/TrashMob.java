@@ -73,7 +73,7 @@ public class TrashMob extends Enemy {
         float spriteY = position.y - FEET_OFFSET * RENDER_SCALE;
         // Une largeur négative dessine le sprite en miroir, de droite à gauche :
         // il faut donc décaler le point de départ de la largeur du sprite.
-        boolean flip = updateFacingLeft();
+        boolean flip = isFacingLeft();
         float drawWidth = flip ? -DRAW_SIZE : DRAW_SIZE;
         float drawX = flip ? spriteX + DRAW_SIZE : spriteX;
 

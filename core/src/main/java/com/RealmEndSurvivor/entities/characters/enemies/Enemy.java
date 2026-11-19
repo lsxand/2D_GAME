@@ -33,7 +33,7 @@ public abstract class Enemy extends Character {
     protected float stateTime = 0f;
     protected State currentState = State.RUN;
     protected Body body;
-
+    private boolean facingLeft = false;
     protected final EnumMap<State, Animation<TextureRegion>> animations = new EnumMap<>(State.class);
 
     // Constructeur par défaut
@@ -86,7 +86,7 @@ public abstract class Enemy extends Character {
      * @param delta temps écoulé depuis la dernière frame, en secondes
      */
     public void update(Player player, float delta) {
-        updateFacingLeft();
+        updateFacing();
         updateFightTimer(delta);
         stateTime += delta;
         switch (currentState) {
@@ -159,13 +159,21 @@ public abstract class Enemy extends Character {
         updateHitbox();
     }
 
-    public boolean updateFacingLeft() {
+    private void updateFacing() {
         float vx = body.getLinearVelocity().x;
-        if (vx < -0.01f) {
-            return true;
-        } else {
-            return false;
+        if (currentState == State.ATTACK && target != null) {
+            updateToTarget();
+            if (Math.abs(toTarget.x) > 0.5f) {
+                facingLeft = toTarget.x < 0f;   // regarde le joueur
+            }
+        } else if (Math.abs(vx) > 0.01f) {
+            facingLeft = vx < 0f;               // regarde où il marche
         }
+        // sinon : on garde la direction précédente
+    }
+
+    public boolean isFacingLeft() {
+        return facingLeft;
     }
 
     public void setState(State state) {
@@ -200,11 +208,11 @@ public abstract class Enemy extends Character {
     }
 
     // private Animation<TextureRegion> getCurrentAnimation() {
-    //     return animations.get(currentState);
+    // return animations.get(currentState);
     // }
     // // Animation terminée générique
     // private boolean isAnimationFinished() {
-    //     return getCurrentAnimation().isAnimationFinished(stateTime);
+    // return getCurrentAnimation().isAnimationFinished(stateTime);
     // }
 
     public Body getBody() {
