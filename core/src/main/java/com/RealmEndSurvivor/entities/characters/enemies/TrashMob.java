@@ -12,10 +12,9 @@ import com.badlogic.gdx.utils.Array;
 
 public class TrashMob extends Enemy {
 
-    static final int FRAME_SIZE = 128;
-    static final float RENDER_SCALE = 1f;
-    static final float DRAW_SIZE = FRAME_SIZE * RENDER_SCALE; // 192
-    static final float FEET_OFFSET_Y = 30f;
+    private static final int FRAME_SIZE = 128;
+    private static final float RENDER_SCALE = 1f;
+    private static final float DRAW_SIZE = FRAME_SIZE * RENDER_SCALE;
     private static  Random r = new Random();
     private static  Integer START_X = 3840;
     private static  Integer START_Y = 2160;

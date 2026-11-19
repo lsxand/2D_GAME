@@ -2,7 +2,6 @@ package com.RealmEndSurvivor.entities.characters;
 
 import com.RealmEndSurvivor.weapons.Weapon;
 import com.RealmEndSurvivor.entities.GameObject;
-import com.RealmEndSurvivor.interfaces.Movable;
 import com.badlogic.gdx.math.Vector2;
 import java.util.Objects;
 

@@ -21,7 +21,7 @@ public abstract class Enemy extends Character {
 
     public static List<Enemy> allEnemyInstancied = new ArrayList<>();
 
-    enum State {
+    protected enum State {
         IDLE, RUN, ATTACK, DAMAGE, DEATH
     }
 
