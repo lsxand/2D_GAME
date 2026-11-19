@@ -3,6 +3,7 @@ package com.RealmEndSurvivor.entities;
 import java.util.Collections;
 import java.util.List;
 
+import com.RealmEndSurvivor.entities.characters.Player;
 import com.RealmEndSurvivor.entities.characters.enemies.Enemy;
 import com.badlogic.gdx.physics.box2d.World;
 
@@ -16,8 +17,8 @@ public class Wave {
     private float timer = 3f;            // délai avant la 1re vague
     private State state = State.COOLDOWN;
 
-    public Wave(World world) {
-        this.factory = new FactoryEnemy(world);
+    public Wave(World world, Player player) {
+        this.factory = new FactoryEnemy(world, player);
     }
 
     /** Renvoie les ennemis à faire apparaître (souvent une liste vide). */

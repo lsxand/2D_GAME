@@ -36,7 +36,7 @@ public class GameWorld {
         B2DWorldCreator.createCollisions(world, map);
         // 3. Initialisation du joueur
         player = new Player(world, spawnPosition.x, spawnPosition.y);
-        wave = new Wave(world);
+        wave = new Wave(world, player);
 
         // --------------------------------------------------------------------------
         // DEBUG HITBOX <
@@ -91,6 +91,10 @@ public class GameWorld {
 
     public List<Enemy> getMonsters() {
         return monsters;
+    }
+
+    public int getWaveNumber() {
+        return wave.getWaveNumber();
     }
 
 }
