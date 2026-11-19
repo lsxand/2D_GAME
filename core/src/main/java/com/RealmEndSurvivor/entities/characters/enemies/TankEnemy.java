@@ -14,7 +14,7 @@ public class TankEnemy extends Enemy {
 
     // ------------------------- FRAME À VOIR
     static final int FRAME_SIZE = 128;
-    static final float SCALE = 2f;
+    static final float SCALE = 1f;
     static final float DRAW_SIZE = 128f * SCALE; // 192
     static final float FEET_OFFSET_Y = 30f;
     private static final int HITBOX_WIDTH = 30;
@@ -35,7 +35,7 @@ public class TankEnemy extends Enemy {
         TextureRegion[][] grid = TextureRegion.split(sheet, FRAME_SIZE, FRAME_SIZE);
 
         animations.put(State.IDLE, createAnimation(grid[0], 4, 0.25f, Animation.PlayMode.LOOP));
-        animations.put(State.RUN, createAnimation(grid[1], 4, 0.07f, Animation.PlayMode.LOOP));
+        animations.put(State.RUN, createAnimation(grid[1], 4, 0.15f, Animation.PlayMode.LOOP));
         animations.put(State.ATTACK, createAnimation(grid[2], 4, 0.05f, Animation.PlayMode.NORMAL));
         animations.put(State.DAMAGE, createAnimation(grid[3], 4, 0.10f, Animation.PlayMode.NORMAL));
         animations.put(State.DEATH, createAnimation(grid[4], 4, 0.12f, Animation.PlayMode.NORMAL));

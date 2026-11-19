@@ -8,6 +8,8 @@ import com.RealmEndSurvivor.entities.characters.Character;
 import com.RealmEndSurvivor.entities.characters.Player;
 import com.RealmEndSurvivor.weapons.Weapon;
 import com.RealmEndSurvivor.world.B2DWorldCreator;
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
@@ -82,7 +84,9 @@ public abstract class Enemy extends Character {
      * @param delta temps écoulé depuis la dernière frame, en secondes
      */
     public void update(Player player, float delta) {
+        updateFacing();
         updateFightTimer(delta);
+        stateTime += delta;
         switch (currentState) {
             case DEATH:
                 updateDeath(delta);
@@ -95,7 +99,7 @@ public abstract class Enemy extends Character {
                     body.setLinearVelocity(0, 0);
                     damageCooldownBuffer -= delta;
                 } else {
-                    currentState = State.RUN;
+                    changeState(State.RUN);
                 }
                 break;
             case RUN:
@@ -133,8 +137,6 @@ public abstract class Enemy extends Character {
     private void applyStateTransition(State newState, float delta) {
         if (currentState != newState) {
             changeState(newState);
-        } else {
-            stateTime += delta;
         }
     }
 
@@ -145,7 +147,6 @@ public abstract class Enemy extends Character {
 
     private void updateDeath(float delta) {
         die();
-        stateTime += delta;
     }
 
     public void syncPositionFromPhysics() {
@@ -154,8 +155,19 @@ public abstract class Enemy extends Character {
         updateHitbox();
     }
 
+    public boolean updateFacing() {
+        float vx = body.getLinearVelocity().x;
+        if (vx < -0.01f) {
+            return true;
+        } else {
+            return false;
+        }
+    }
+
     public void setState(State state) {
-        this.currentState = state;
+        if (currentState != state) {
+            changeState(state);
+        }
     }
 
     /**
