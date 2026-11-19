@@ -14,8 +14,8 @@ public class TankEnemy extends Enemy {
 
     // ------------------------- FRAME À VOIR
     static final int FRAME_SIZE = 128;
-    static final float SCALE = 2f;
-    static final float DRAW_SIZE = 128f * SCALE; // 192
+    static final float RENDER_SCALE = 1.5f;
+    static final float DRAW_SIZE = FRAME_SIZE * RENDER_SCALE; // 192
     static final float FEET_OFFSET_Y = 30f;
     private static final int HITBOX_WIDTH = 30;
     private static final int FEET_OFFSET = 0;
@@ -24,8 +24,6 @@ public class TankEnemy extends Enemy {
     private static Random r = new Random();
     private static Integer START_X = 3840;
     private static Integer START_Y = 2160;
-    private boolean facingLeft = false;
-
     
     public TankEnemy(World world) {
         super(world, r.nextInt(START_X), r.nextInt(START_Y), 50f, 100, 15, 45, new Fists(15));
@@ -35,7 +33,7 @@ public class TankEnemy extends Enemy {
         TextureRegion[][] grid = TextureRegion.split(sheet, FRAME_SIZE, FRAME_SIZE);
 
         animations.put(State.IDLE, createAnimation(grid[0], 4, 0.25f, Animation.PlayMode.LOOP));
-        animations.put(State.RUN, createAnimation(grid[1], 4, 0.07f, Animation.PlayMode.LOOP));
+        animations.put(State.RUN, createAnimation(grid[1], 4, 0.15f, Animation.PlayMode.LOOP));
         animations.put(State.ATTACK, createAnimation(grid[2], 4, 0.05f, Animation.PlayMode.NORMAL));
         animations.put(State.DAMAGE, createAnimation(grid[3], 4, 0.10f, Animation.PlayMode.NORMAL));
         animations.put(State.DEATH, createAnimation(grid[4], 4, 0.12f, Animation.PlayMode.NORMAL));
@@ -86,16 +84,19 @@ public class TankEnemy extends Enemy {
      * Dessine la frame actuelle de l'animation, retournée si le joueur regarde à
      * gauche.
      */
+
     @Override
     public void render(SpriteBatch batch) {
         TextureRegion currentFrame = animations.get(currentState).getKeyFrame(stateTime);
 
-        float spriteX = position.x + HITBOX_WIDTH / 2f - DRAW_SIZE / 4f;
-        float spriteY = position.y - FEET_OFFSET * SCALE;
-        // // Une largeur négative dessine le sprite en miroir, de droite à gauche :
-        // // il faut donc décaler le point de départ de la largeur du sprite.
-        float drawX = facingLeft ? spriteX + DRAW_SIZE : spriteX;
+        float spriteX = position.x + HITBOX_WIDTH / 2f - DRAW_SIZE / 2f;
+        float spriteY = position.y - FEET_OFFSET * RENDER_SCALE;
+        // Une largeur négative dessine le sprite en miroir, de droite à gauche :
+        // il faut donc décaler le point de départ de la largeur du sprite.
+        boolean flip = isFacingLeft();
+        float drawWidth = flip ? -DRAW_SIZE : DRAW_SIZE;
+        float drawX = flip ? spriteX + DRAW_SIZE : spriteX;
 
-        batch.draw(currentFrame, drawX, spriteY);
+        batch.draw(currentFrame, drawX, spriteY, drawWidth, DRAW_SIZE);
     }
 }

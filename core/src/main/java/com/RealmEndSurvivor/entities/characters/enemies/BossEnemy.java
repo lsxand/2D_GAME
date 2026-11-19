@@ -34,7 +34,7 @@ public class BossEnemy extends Enemy{
         TextureRegion[][] grid = TextureRegion.split(sheet, FRAME_SIZE, FRAME_SIZE);
 
         animations.put(State.IDLE, createAnimation(grid[0], 4, 0.25f, Animation.PlayMode.LOOP));
-        animations.put(State.RUN, createAnimation(grid[1], 4, 0.07f, Animation.PlayMode.LOOP));
+        animations.put(State.RUN, createAnimation(grid[1], 4, 0.15f, Animation.PlayMode.LOOP));
         animations.put(State.ATTACK, createAnimation(grid[2], 4, 0.05f, Animation.PlayMode.NORMAL));
         animations.put(State.DAMAGE, createAnimation(grid[3], 4, 0.10f, Animation.PlayMode.NORMAL));
         animations.put(State.DEATH, createAnimation(grid[4], 4, 0.12f, Animation.PlayMode.NORMAL));

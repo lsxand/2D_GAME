@@ -36,7 +36,7 @@ public class Player extends Character implements Disposable {
 
     // -- sprite --
     private static final int FRAME_SIZE = 128;
-    private static final float RENDER_SCALE = 0.5f;
+    private static final float RENDER_SCALE = 1f;
     private static final float DRAW_SIZE = FRAME_SIZE * RENDER_SCALE;
     private static final int FEET_OFFSET = 15;
 
