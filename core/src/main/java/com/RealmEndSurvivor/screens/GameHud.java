@@ -31,6 +31,7 @@ public class GameHud implements Disposable {
     private final Label healthLabel;
     private final Label shieldLabel;
     private final Label potionLabel;
+    private final Label waveLabel;
 
     // Position et dimensions de la barre de vie
     private final float barX = 69f;   // Ajusté pour correspondre à l'intérieur du cadre
@@ -56,6 +57,11 @@ public class GameHud implements Disposable {
         healthLabel = new Label("", labelStyle);
         shieldLabel = new Label("", labelStyle);
         potionLabel = new Label("", labelStyle);
+        waveLabel = new Label("", labelStyle);
+        waveLabel.setFontScale(2f);
+        waveLabel.setAlignment(Align.center);
+        waveLabel.setSize(300f, 50f);
+        waveLabel.setPosition((HUD_WIDTH - waveLabel.getWidth()) / 2f, HUD_HEIGHT - 75f);
 
         Table table = new Table();
         table.setFillParent(true);
@@ -74,15 +80,17 @@ public class GameHud implements Disposable {
         potionLabel.setSize(72f, 40f);
         potionLabel.setPosition(360f, 915f);
         stage.addActor(potionLabel);
+        stage.addActor(waveLabel);
 
         stage.addActor(table);
-        update(player);
+        update(player, 0);
     }
 
-    public void update(Player player) {
+    public void update(Player player, int waveNumber) {
         healthLabel.setText((int)player.getHp() + " / " + (int)player.getMaxHp());
         shieldLabel.setText((int)player.getShieldHp() + " / " + (int)player.getMaxShieldHp());
         potionLabel.setText((int)player.getNbPotions());
+        waveLabel.setText("Vague : " + waveNumber);
     }
 
     public void render(Player player) {

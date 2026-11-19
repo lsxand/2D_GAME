@@ -6,11 +6,16 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.Pixmap;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.graphics.glutils.FrameBuffer;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector3;
+import com.badlogic.gdx.utils.ScreenUtils;
 
 public class PauseScreen implements Screen{
 
@@ -25,7 +30,9 @@ public class PauseScreen implements Screen{
     private Rectangle quitButton;
 
     private Vector3 touchPoint;
-    ShapeRenderer shapeRenderer = new ShapeRenderer();
+    private ShapeRenderer shapeRenderer;
+    private FrameBuffer blurBuffer;
+    private TextureRegion blurRegion;
 
     public PauseScreen(Game game, Screen gamScreen){
         this.game = game;
@@ -33,6 +40,7 @@ public class PauseScreen implements Screen{
 
         batch = new SpriteBatch();
         font = new BitmapFont();
+        shapeRenderer = new ShapeRenderer();
         camera = new OrthographicCamera();
         camera.setToOrtho(false, 800, 480);
 
@@ -42,6 +50,38 @@ public class PauseScreen implements Screen{
         // Coordonnées centrées par exemple (pour un écran de 800x480)
         resumeButton = new Rectangle(300, 260, 200, 50);
         quitButton = new Rectangle(300, 180, 200, 50);
+    }
+
+    public void captureBlur() {
+        if (blurBuffer != null) {
+            blurBuffer.dispose();
+        }
+
+        TextureRegion screenshot = ScreenUtils.getFrameBufferTexture();
+        screenshot.getTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+
+        int width = Math.max(1, Gdx.graphics.getWidth() / 6);
+        int height = Math.max(1, Gdx.graphics.getHeight() / 6);
+        blurBuffer = new FrameBuffer(Pixmap.Format.RGBA8888, width, height, false);
+
+        SpriteBatch captureBatch = new SpriteBatch();
+        captureBatch.getProjectionMatrix().setToOrtho2D(0, 0, width, height);
+
+        blurBuffer.begin();
+        Gdx.gl.glClearColor(0, 0, 0, 1);
+        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+        captureBatch.begin();
+        captureBatch.draw(screenshot, 0, 0, width, height);
+        captureBatch.end();
+        blurBuffer.end();
+
+        captureBatch.dispose();
+        screenshot.getTexture().dispose();
+
+        Texture blurTexture = blurBuffer.getColorBufferTexture();
+        blurTexture.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+        blurRegion = new TextureRegion(blurTexture);
+        blurRegion.flip(false, true);
     }
 
     @Override
@@ -70,13 +110,24 @@ public class PauseScreen implements Screen{
             }
         }
 
-        // 2. Nettoyage de l'écran
-        Gdx.gl.glClearColor(0, 0, 0, 0.5f); // Fond noir semi-transparent
-        Gdx.gl.glClear(GL20.GL_TEXTURE0); //changer la valeur pour le fond !!
+        Gdx.gl.glClearColor(0, 0, 0, 1);
+        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
-        // 3. Rendu du texte et des boutons
         camera.update();
         batch.setProjectionMatrix(camera.combined);
+        shapeRenderer.setProjectionMatrix(camera.combined);
+
+        batch.begin();
+        batch.draw(blurRegion, 0, 0, 800, 480);
+        batch.end();
+
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
+        shapeRenderer.setColor(0, 0, 0, 0.4f);
+        shapeRenderer.rect(0, 0, 800, 480);
+        shapeRenderer.end();
+        Gdx.gl.glDisable(GL20.GL_BLEND);
 
         batch.begin();
         
@@ -100,5 +151,9 @@ public class PauseScreen implements Screen{
     public void dispose() {
         batch.dispose();
         font.dispose();
+        shapeRenderer.dispose();
+        if (blurBuffer != null) {
+            blurBuffer.dispose();
+        }
     }
 }

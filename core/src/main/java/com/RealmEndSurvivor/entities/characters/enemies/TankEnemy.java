@@ -26,7 +26,11 @@ public class TankEnemy extends Enemy {
     private static Integer START_Y = 2160;
     
     public TankEnemy(World world) {
-        super(world, r.nextInt(START_X), r.nextInt(START_Y), 50f, 100, 15, 45, new Fists(15));
+        this(world, r.nextInt(START_X), r.nextInt(START_Y));
+    }
+
+    public TankEnemy(World world, int x, int y) {
+        super(world, x, y, 50f, 100, 15, 45, new Fists(15));
         // Découpe des sprites
         Texture sheet = new Texture("sprites/enemy/tank_sprite_sheet.png");
         sheet.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Linear);

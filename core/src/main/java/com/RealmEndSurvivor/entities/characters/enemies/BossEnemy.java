@@ -27,7 +27,11 @@ public class BossEnemy extends Enemy{
 
     
     public BossEnemy(World world) {
-        super(world, r.nextInt(START_X), r.nextInt(START_Y), 50f, 100, 15, 45, new Fists(25));
+        this(world, r.nextInt(START_X), r.nextInt(START_Y));
+    }
+
+    public BossEnemy(World world, int x, int y) {
+        super(world, x, y, 50f, 100, 15, 45, new Fists(25));
         // Découpe des sprites
         Texture sheet = new Texture("");
         sheet.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Linear);
