@@ -23,7 +23,7 @@ public class Player extends Character implements Disposable {
 
     // -- statistiques --
     // private static final float BASE_SPEED = 100f;
-    private static final float BASE_SPEED = 500f;
+    private static final float BASE_SPEED = 150f;
     private static final float RUN_SPEED_MULTIPLIER = 2.0f;
     private static final int MAX_HP = 100;
     private static final int HITBOX_WIDTH = 30;
@@ -187,14 +187,6 @@ public class Player extends Character implements Disposable {
         return new Animation<>(frameDuration, frames, mode);
     }
 
-    // --- Debug ---
-    private void handleDebugInput() {
-        if (Gdx.input.isKeyJustPressed(Input.Keys.K)) {
-            takeDamage(10);
-            Gdx.app.log("Player", "HP: " + getHp() + " | Shield: " + getShieldHp() + " | Potions: " + getNbPotions());
-        }
-    }
-
     /**
      * Met à jour le joueur selon son état actuel.
      * Un seul bloc s'exécute par frame : un joueur mort ou en pleine action
@@ -204,7 +196,6 @@ public class Player extends Character implements Disposable {
      */
     public void update(float delta) {
         updateFightTimer(delta);
-        handleDebugInput();
 
         switch (currentState) {
             case DEATH:
