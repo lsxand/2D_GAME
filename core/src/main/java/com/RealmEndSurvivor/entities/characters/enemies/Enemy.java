@@ -9,6 +9,7 @@ import com.RealmEndSurvivor.weapons.Weapon;
 import com.RealmEndSurvivor.world.B2DWorldCreator;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.Body;
 import com.badlogic.gdx.physics.box2d.BodyDef;
@@ -56,14 +57,36 @@ public abstract class Enemy extends Character {
             return;
         }
         updateToTarget();
-        float dist = toTarget.len();
-        if (dist <= getWeapon().getRange()) {
+        if (isTargetInReach()) {
             if (attack(toTarget)) {
                 stateTime = 0f;
             }
         } else {
             setState(State.RUN);
         }
+    }
+
+    /**
+     * Distance entre les BORDS des deux hitbox (0 si elles se touchent).
+     * On ne mesure pas de centre à centre : un ennemi haut de 60 px collé
+     * au-dessus du joueur aurait déjà ses centres à 55 px, au-delà de la portée
+     * des poings (50 px), et n'attaquerait jamais.
+     */
+    private float distanceToTarget() {
+        Rectangle me = getHitbox();
+        Rectangle other = target.getHitbox();
+        float dx = Math.max(0f, Math.max(other.x - (me.x + me.width), me.x - (other.x + other.width)));
+        float dy = Math.max(0f, Math.max(other.y - (me.y + me.height), me.y - (other.y + other.height)));
+        return (float) Math.sqrt(dx * dx + dy * dy);
+    }
+
+    /**
+     * La zone de dégâts de l'arme est un carré de côté "range" centré à "range"
+     * du centre de l'ennemi : elle couvre au moins range / 2 au-delà de son bord,
+     * quel que soit le côté d'où vient le joueur.
+     */
+    private boolean isTargetInReach() {
+        return distanceToTarget() <= getWeapon().getRange() / 2f;
     }
 
     // SET target attribut
@@ -117,10 +140,9 @@ public abstract class Enemy extends Character {
 
     private void moveToTarget() {
         updateToTarget();
-        float dist = toTarget.len();
         float speed = getSpeed() / B2DWorldCreator.PIXELS_PER_METER;
 
-        if (dist > getWeapon().getRange() && !collidesWith(target)) {
+        if (!isTargetInReach() && !collidesWith(target)) {
             float myCenterX = getPosition().x + getHitboxWidth() / 2f;
             float myCenterY = getPosition().y + getHitboxHeight() / 2f;
             // Suit la carte des distances pour contourner les murs.
