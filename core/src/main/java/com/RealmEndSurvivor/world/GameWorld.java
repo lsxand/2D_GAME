@@ -4,11 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.RealmEndSurvivor.ai.FlowField;
-import com.RealmEndSurvivor.entities.GameObject;
 import com.RealmEndSurvivor.entities.Wave;
 import com.RealmEndSurvivor.entities.characters.Player;
 import com.RealmEndSurvivor.entities.characters.enemies.Enemy;
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.World;
@@ -22,12 +20,7 @@ public class GameWorld {
     private Wave wave;
     private FlowField flowField;
 
-    // --------------------------------------------------------------------------
-    // DEBUG HITBOX <
-    public List<GameObject> gameObjects = new ArrayList<>();
-    public ShapeRenderer shape = new ShapeRenderer();
-    // --------------------------------------------------------------------------
-    // DEBUG HITBOX >
+
 
     public GameWorld(TiledMap map) {
         // 1. Initialisation du monde Box2D (pas de gravité donc vector null)
@@ -46,11 +39,6 @@ public class GameWorld {
         player = new Player(world, spawnPosition.x, spawnPosition.y);
         wave = new Wave(world, player);
 
-        // --------------------------------------------------------------------------
-        // DEBUG HITBOX <
-        gameObjects.add(player);
-        // --------------------------------------------------------------------------
-        // DEBUG HITBOX >
 
     }
 
@@ -60,7 +48,6 @@ public class GameWorld {
             enemy.setTarget(player);
             enemy.setFlowField(flowField);
             monsters.add(enemy);
-            gameObjects.add(enemy);
         }
 
         // Fait avancer la physique Box2D
@@ -80,7 +67,6 @@ public class GameWorld {
         // 4. Nettoyage, APRÈS la boucle (corrige le bug n°1)
         monsters.removeIf(enemy -> {
             if (!enemy.isAlive() && enemy.isDeathAnimationFinished()) {
-                gameObjects.remove(enemy);
                 world.destroyBody(enemy.getBody()); // libère le corps Box2D
                 enemy.dispose();
                 return true;
@@ -103,7 +89,6 @@ public class GameWorld {
         }
         monsters.clear();
         player.dispose();
-        shape.dispose(); // ShapeRenderer de debug
         world.dispose();
     }
 
