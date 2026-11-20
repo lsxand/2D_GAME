@@ -445,8 +445,6 @@ public class Player extends Character implements Disposable {
             shieldHp = Math.max(0, shieldHp);
             if (shieldHp <= 0) {
                 lowerShield();
-                // Test
-                Gdx.app.log("Player", "Bouclier cassé");
             }
         } else {
             super.takeDamage(amount);
