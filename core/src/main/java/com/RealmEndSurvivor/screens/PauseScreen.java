@@ -26,8 +26,8 @@ public class PauseScreen implements Screen{
     private BitmapFont font;
     private OrthographicCamera camera;
 
-    private Rectangle resumeButton;
-    private Rectangle quitButton;
+    private static final Rectangle RESUME_BUTTON = new Rectangle(300, 260, 200, 50);
+    private static final Rectangle QUIT_BUTTON = new Rectangle(300, 180, 200, 50);
 
     private Vector3 touchPoint;
     private ShapeRenderer shapeRenderer;
@@ -46,10 +46,14 @@ public class PauseScreen implements Screen{
 
         touchPoint = new Vector3();
 
-        // Initialisation de la position et taille des boutons (X, Y, Largeur, Hauteur)
-        // Coordonnées centrées par exemple (pour un écran de 800x480)
-        resumeButton = new Rectangle(300, 260, 200, 50);
-        quitButton = new Rectangle(300, 180, 200, 50);
+    }
+
+    static boolean isResumeButtonAt(float x, float y) {
+        return RESUME_BUTTON.contains(x, y);
+    }
+
+    static boolean isQuitButtonAt(float x, float y) {
+        return QUIT_BUTTON.contains(x, y);
     }
 
     public void captureBlur() {
@@ -98,13 +102,13 @@ public class PauseScreen implements Screen{
             camera.unproject(touchPoint);
 
             // Vérifier si on clique sur "Reprendre"
-            if (resumeButton.contains(touchPoint.x, touchPoint.y)) {
+            if (isResumeButtonAt(touchPoint.x, touchPoint.y)) {
                 game.setScreen(gameScreen); // Retour au jeu
                 return;
             }
 
             // Vérifier si on clique sur "Quitter"
-            if (quitButton.contains(touchPoint.x, touchPoint.y)) {
+            if (isQuitButtonAt(touchPoint.x, touchPoint.y)) {
                 Gdx.app.exit(); // Quitter l'application
                 return;
             }
@@ -135,8 +139,8 @@ public class PauseScreen implements Screen{
         font.draw(batch, "PAUSE", 370, 360);
 
         // Texte des boutons (vous pouvez dessiner des rectangles graphiques derrière si besoin)
-        font.draw(batch, "Reprendre", resumeButton.x + 60, resumeButton.y + 30);
-        font.draw(batch, "Quitter", quitButton.x + 75, quitButton.y + 30);
+        font.draw(batch, "Reprendre", RESUME_BUTTON.x + 60, RESUME_BUTTON.y + 30);
+        font.draw(batch, "Quitter", QUIT_BUTTON.x + 75, QUIT_BUTTON.y + 30);
 
         batch.end();
     }
