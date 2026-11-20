@@ -1,4 +1,4 @@
-package com.RealmEndSurvivor.interfaces;
+package com.RealmEndSurvivor.entities.characters;
 
 import com.badlogic.gdx.math.Vector2;
 

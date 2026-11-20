@@ -1,6 +1,7 @@
 package com.RealmEndSurvivor.screens;
 
 import com.RealmEndSurvivor.MainGame;
+import com.RealmEndSurvivor.MainGame;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
@@ -19,6 +20,7 @@ import com.badlogic.gdx.utils.ScreenUtils;
 
 public class PauseScreen implements Screen{
 
+    private final MainGame game;
     private final MainGame game;
     private final Screen gameScreen;
 

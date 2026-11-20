@@ -13,10 +13,9 @@ import com.badlogic.gdx.utils.Array;
 public class TankEnemy extends Enemy {
 
     // ------------------------- FRAME À VOIR
-    static final int FRAME_SIZE = 128;
-    static final float RENDER_SCALE = 1.5f;
-    static final float DRAW_SIZE = FRAME_SIZE * RENDER_SCALE; // 192
-    static final float FEET_OFFSET_Y = 30f;
+    private static final int FRAME_SIZE = 128;
+    private static final float RENDER_SCALE = 1.5f;
+    private static final float DRAW_SIZE = FRAME_SIZE * RENDER_SCALE; // 192
     private static final int HITBOX_WIDTH = 30;
     private static final int FEET_OFFSET = 0;
     // ------------------------- FRAME À VOIR
@@ -30,9 +29,9 @@ public class TankEnemy extends Enemy {
     }
 
     public TankEnemy(World world, int x, int y) {
-        super(world, x, y, 50f, 100, 15, 45, new Fists(15));
+        super(world, x, y, 50f, 100, 40, 90, new Fists(15));
         // Découpe des sprites
-        Texture sheet = new Texture("sprites/enemy/tank_sprite_sheet.png");
+        sheet = new Texture("sprites/enemy/tank_sprite_sheet.png");
         sheet.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Linear);
         TextureRegion[][] grid = TextureRegion.split(sheet, FRAME_SIZE, FRAME_SIZE);
 

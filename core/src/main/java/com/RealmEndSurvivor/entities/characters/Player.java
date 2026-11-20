@@ -40,11 +40,36 @@ public class Player extends Character implements Disposable {
     private static final float DRAW_SIZE = FRAME_SIZE * RENDER_SCALE;
     private static final int FEET_OFFSET = 15;
 
+    // State et facing initialisation
+    private State currentState = State.IDLE;
+    private float stateTime = 0f;
+    private Facing facing = Facing.DOWN;
+
+    // Réutilisé à chaque frame pour éviter de créer un nouveau Vector2 60 fois par
+    // seconde
+    private final Vector2 direction = new Vector2();
+    // Direction de l'attaque, déduite du Facing (réutilisée à chaque coup)
+    private final Vector2 attackDirection = new Vector2();
+
+    private int shieldHp;
+    private boolean shieldRaised;
+    private int nbPotions;
+    private float inGrassTimer;
+    private boolean isCoughing;
+    private int activeWeaponIndex;
+    private int coinsCollected;
+    private final Body body;
+
+    // --- Animations ---
+    private Texture sheet;
+    // Une table d'animations par vue : animations.get(View.FRONT).get(State.WALK)
+    private final EnumMap<View, EnumMap<State, Animation<TextureRegion>>> animations = new EnumMap<>(View.class);
+    
     /**
      * États possibles du joueur. Chaque état correspond à une ligne de la
      * spritesheet, dans chacun des trois blocs de vues.
      */
-    public enum State {
+    private enum State {
         IDLE, WALK, RUN, ATTACK, SHIELD, DAMAGE, HEAL, DEATH
     }
 
@@ -85,29 +110,6 @@ public class Player extends Character implements Disposable {
         }
     }
 
-    private State currentState = State.IDLE;
-    private float stateTime = 0f;
-    private Facing facing = Facing.DOWN;
-
-    // Réutilisé à chaque frame pour éviter de créer un nouveau Vector2 60 fois par
-    // seconde
-    private final Vector2 direction = new Vector2();
-    // Direction de l'attaque, déduite du Facing (réutilisée à chaque coup)
-    private final Vector2 attackDirection = new Vector2();
-
-    private int shieldHp;
-    private boolean shieldRaised;
-    private int nbPotions;
-    private float inGrassTimer;
-    private boolean isCoughing;
-    private int activeWeaponIndex;
-    private int coinsCollected;
-    private final Body body;
-
-    // --- Animations ---
-    private Texture sheet;
-    // Une table d'animations par vue : animations.get(View.FRONT).get(State.WALK)
-    private final EnumMap<View, EnumMap<State, Animation<TextureRegion>>> animations = new EnumMap<>(View.class);
 
     public Player(World world, float startX, float startY) {
         super(startX, startY, BASE_SPEED, MAX_HP, HITBOX_WIDTH, HITBOX_HEIGHT, new Sword());
@@ -371,6 +373,11 @@ public class Player extends Character implements Disposable {
         return getCurrentAnimation().isAnimationFinished(stateTime);
     }
 
+    // Vrai quand le joueur est mort et que son animation de mort est terminée.
+    public boolean isDeathAnimationFinished() {
+        return currentState == State.DEATH && isAnimationFinished();
+    }
+
     // Requis par l'interface Movable. Le joueur utilise la version avec delta.
 
     @Override
@@ -418,7 +425,8 @@ public class Player extends Character implements Disposable {
      *
      * @return true si le bouclier a été levé
      */
-    private boolean raiseShield() {
+    // Visibilité package : appelée par update(), et accessible aux tests
+    boolean raiseShield() {
         if (!isAlive() || shieldHp <= 0 || shieldRaised) {
             return false;
         }
