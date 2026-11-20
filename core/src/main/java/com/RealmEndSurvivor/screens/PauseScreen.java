@@ -1,7 +1,6 @@
 package com.RealmEndSurvivor.screens;
 
 import com.RealmEndSurvivor.MainGame;
-import com.RealmEndSurvivor.MainGame;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
