@@ -1,8 +1,6 @@
 package com.RealmEndSurvivor.entities.characters.enemies;
 
-import java.util.ArrayList;
 import java.util.EnumMap;
-import java.util.List;
 
 import com.RealmEndSurvivor.ai.FlowField;
 import com.RealmEndSurvivor.entities.characters.Character;
@@ -16,15 +14,15 @@ import com.badlogic.gdx.physics.box2d.Body;
 import com.badlogic.gdx.physics.box2d.BodyDef;
 import com.badlogic.gdx.physics.box2d.PolygonShape;
 import com.badlogic.gdx.physics.box2d.World;
+import com.badlogic.gdx.graphics.Texture;
 
 public abstract class Enemy extends Character {
-
-    public static List<Enemy> allEnemyInstancied = new ArrayList<>();
 
     protected enum State {
         IDLE, RUN, ATTACK, DAMAGE, DEATH
     }
 
+    protected Texture sheet;
     private Player target;
     private FlowField flowField; // carte des distances partagée, donnée par GameWorld
     private final Vector2 direction = new Vector2();
@@ -42,7 +40,6 @@ public abstract class Enemy extends Character {
             Integer height, Weapon weapon) {
         super(x, y, speed, maxHp, width, height, weapon);
         super.setCollisionType(CollisionType.ENEMY);
-        allEnemyInstancied.add(this);
     }
 
     private void updateToTarget() {
@@ -256,5 +253,12 @@ public abstract class Enemy extends Character {
 
         bodyShape.dispose();
         body.setUserData(this);
+    }
+
+    public void dispose(){
+        if (sheet != null) {
+            sheet.dispose();
+            sheet = null;
+        }
     }
 }

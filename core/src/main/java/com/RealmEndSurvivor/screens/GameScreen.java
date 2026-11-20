@@ -4,7 +4,6 @@ import com.RealmEndSurvivor.entities.GameObject;
 import com.RealmEndSurvivor.entities.characters.enemies.Enemy;
 import com.RealmEndSurvivor.world.GameMap;
 import com.RealmEndSurvivor.world.GameWorld;
-import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
@@ -15,13 +14,14 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.physics.box2d.Box2DDebugRenderer;
+import com.RealmEndSurvivor.MainGame;
 
 /**
  * First screen of the application. Displayed after the application is created.
  */
 public class GameScreen implements Screen {
 
-    private final Game game;
+    private final MainGame game;
     private SpriteBatch batch;
     private OrthographicCamera camera;
     private GameMap gameMap;
@@ -40,7 +40,7 @@ public class GameScreen implements Screen {
     private static final float VIEW_WIDTH = 1920f;
     private static final float VIEW_HEIGHT = 1080f;
 
-    public GameScreen(Game game) {
+    public GameScreen(MainGame game) {
         this.game = game;
     }
 
@@ -91,6 +91,11 @@ public class GameScreen implements Screen {
 
         // 1. Mettre à jour la logique du monde (physique + joueur)
         gameWorld.update(delta);
+
+        if (gameWorld.isGameOver()) {
+            game.startNewGame(); // A REMPLACER PAR LE GameOverScreen
+            return;
+        }
 
         // 2. Faire suivre la caméra par le joueur (en utilisant ton code de clamp avec
         // gameMap.getWidth/Height)

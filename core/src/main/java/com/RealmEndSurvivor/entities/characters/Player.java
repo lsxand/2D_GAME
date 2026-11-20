@@ -373,6 +373,11 @@ public class Player extends Character implements Disposable {
         return getCurrentAnimation().isAnimationFinished(stateTime);
     }
 
+    // Vrai quand le joueur est mort et que son animation de mort est terminée.
+    public boolean isDeathAnimationFinished() {
+        return currentState == State.DEATH && isAnimationFinished();
+    }
+
     // Requis par l'interface Movable. Le joueur utilise la version avec delta.
 
     @Override
