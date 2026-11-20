@@ -1,8 +1,10 @@
 package com.RealmEndSurvivor;
 
 import com.RealmEndSurvivor.screens.GameScreen;
+import com.RealmEndSurvivor.screens.MenuScreen;
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Screen;
 
 /**
  * {@link com.badlogic.gdx.ApplicationListener} implementation shared by all
@@ -14,7 +16,7 @@ public class MainGame extends Game {
 
     @Override
     public void create() {
-        setScreen(new GameScreen(this));
+        setScreen(new MenuScreen(this));
     }
 
     // *** Lance une nouvelle partie et libère l'ancienne ***
@@ -32,7 +34,14 @@ public class MainGame extends Game {
 
     @Override
     public void dispose() {
+        Screen activeScreen = getScreen();
         super.dispose();
+        if (activeScreen != null) {
+            activeScreen.dispose();
+        }
+        if (currentGame != null && currentGame != activeScreen) {
+            currentGame.dispose();
+        }
     }
 
 }

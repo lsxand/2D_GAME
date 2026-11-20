@@ -4,6 +4,7 @@ import com.RealmEndSurvivor.entities.GameObject;
 import com.RealmEndSurvivor.entities.characters.enemies.Enemy;
 import com.RealmEndSurvivor.world.GameMap;
 import com.RealmEndSurvivor.world.GameWorld;
+import com.RealmEndSurvivor.MainGame;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
@@ -14,7 +15,6 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.physics.box2d.Box2DDebugRenderer;
-import com.RealmEndSurvivor.MainGame;
 
 /**
  * First screen of the application. Displayed after the application is created.
@@ -93,7 +93,7 @@ public class GameScreen implements Screen {
         gameWorld.update(delta);
 
         if (gameWorld.isGameOver()) {
-            game.startNewGame(); // A REMPLACER PAR LE GameOverScreen
+            game.setScreen(new GameOverScreen(game));
             return;
         }
 

@@ -34,6 +34,11 @@ public class PauseScreen implements Screen{
     private FrameBuffer blurBuffer;
     private TextureRegion blurRegion;
 
+    private Texture resumeTexture;
+    private Texture resumeTextureL;
+    private Texture quitTexture;
+    private Texture quitTextureL;
+
     public PauseScreen(MainGame game, Screen gamScreen){
         this.game = game;
         this.gameScreen = gamScreen;
@@ -43,6 +48,11 @@ public class PauseScreen implements Screen{
         shapeRenderer = new ShapeRenderer();
         camera = new OrthographicCamera();
         camera.setToOrtho(false, 800, 480);
+
+        resumeTexture = new Texture("ui/bouton_reprendre.png");
+        resumeTextureL = new Texture("ui/bouton_reprendreL.png");
+        quitTextureL = new Texture("ui/bouton_quitterL.png");
+        quitTexture = new Texture("ui/bouton_quitter.png");
 
         touchPoint = new Vector3();
 
@@ -91,6 +101,12 @@ public class PauseScreen implements Screen{
             return;
         }
 
+        touchPoint.set(Gdx.input.getX(), Gdx.input.getY(), 0);
+        camera.unproject(touchPoint);
+
+        boolean resumeHovered = resumeButton.contains(touchPoint.x, touchPoint.y);
+        boolean quitHovered = quitButton.contains(touchPoint.x, touchPoint.y);
+
         // 1. Gestion des clics / touches
         if (Gdx.input.justTouched()) {
             // Convertir les coordonnées du clic en coordonnées du monde/caméra
@@ -127,6 +143,7 @@ public class PauseScreen implements Screen{
         shapeRenderer.setColor(0, 0, 0, 0.4f);
         shapeRenderer.rect(0, 0, 800, 480);
         shapeRenderer.end();
+
         Gdx.gl.glDisable(GL20.GL_BLEND);
 
         batch.begin();
@@ -134,10 +151,27 @@ public class PauseScreen implements Screen{
         // Titre du menu pause
         font.draw(batch, "PAUSE", 370, 360);
 
-        // Texte des boutons (vous pouvez dessiner des rectangles graphiques derrière si besoin)
-        font.draw(batch, "Reprendre", resumeButton.x + 60, resumeButton.y + 30);
-        font.draw(batch, "Quitter", quitButton.x + 75, quitButton.y + 30);
+        if (resumeHovered) {
+            batch.draw(resumeTextureL,
+                resumeButton.x, resumeButton.y,
+                resumeButton.width, resumeButton.height);
+        } else {
+            batch.draw(resumeTexture,
+                resumeButton.x, resumeButton.y,
+                resumeButton.width, resumeButton.height);
+        }
 
+        if (quitHovered) {
+            batch.draw(quitTextureL,
+                quitButton.x, quitButton.y,
+                quitButton.width, quitButton.height);
+        } else {
+            batch.draw(quitTexture,
+                quitButton.x, quitButton.y,
+                quitButton.width, quitButton.height);
+        }
+
+        batch.setColor(1f, 1f, 1f, 1f);
         batch.end();
     }
 
@@ -149,11 +183,9 @@ public class PauseScreen implements Screen{
 
     @Override
     public void dispose() {
-        batch.dispose();
-        font.dispose();
-        shapeRenderer.dispose();
-        if (blurBuffer != null) {
-            blurBuffer.dispose();
-        }
+        resumeTexture.dispose();
+        resumeTextureL.dispose();
+        quitTexture.dispose();
+        quitTextureL.dispose();
     }
 }
