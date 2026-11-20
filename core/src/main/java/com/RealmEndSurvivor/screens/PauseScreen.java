@@ -21,7 +21,6 @@ import com.badlogic.gdx.utils.ScreenUtils;
 public class PauseScreen implements Screen{
 
     private final MainGame game;
-    private final MainGame game;
     private final Screen gameScreen;
 
     private SpriteBatch batch;
