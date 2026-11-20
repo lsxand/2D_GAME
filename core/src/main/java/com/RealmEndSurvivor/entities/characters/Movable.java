@@ -1,4 +1,4 @@
-package com.RealmEndSurvivor.interfaces;
+package com.RealmEndSurvivor.entities.characters;
 
 import com.badlogic.gdx.math.Vector2;
 
@@ -7,5 +7,5 @@ import com.badlogic.gdx.math.Vector2;
 
 // Vector2 : vecteur géométrique en 2D (x, y)
 public interface Movable {
-    public void move(Vector2 direction, float delta);
+    public void move(Vector2 direction, float speed, float delta);
 }

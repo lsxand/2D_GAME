@@ -1,84 +1,85 @@
 package com.RealmEndSurvivor.entities.characters.enemies;
 
+import java.util.Random;
+
+import com.RealmEndSurvivor.weapons.Fists;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.physics.box2d.World;
 import com.badlogic.gdx.utils.Array;
 
 public class TrashMob extends Enemy {
 
-    enum State {
-        IDLE, RUN, ATTACK, DIE, TAKE_DAMAGE
+    private static final int FRAME_SIZE = 128;
+    private static final float RENDER_SCALE = 1f;
+    private static final float DRAW_SIZE = FRAME_SIZE * RENDER_SCALE;
+    private static  Random r = new Random();
+    private static  Integer START_X = 3840;
+    private static  Integer START_Y = 2160;
+    private static final int HITBOX_WIDTH = 30;
+    private static final int FEET_OFFSET = 0;
+
+    public TrashMob(World world) {
+        this(world, r.nextInt(START_X), r.nextInt(START_Y));
     }
 
-    State currenState = State.IDLE;
-    boolean facingLeft = false;
-    final float scale = 0.7f;
-
-    public TrashMob() {
-        super(50, 50, 50f, 40, 5, 30, 80);
+    public TrashMob(World world, int x, int y) {
+        super(world, x, y, 50f, 40, 30, 50, new Fists(5));
         // Découpe des sprites
-        Texture sheet = new Texture("sprites/zombie/zombie_latest.png");
-        TextureRegion[][] grid = TextureRegion.split(sheet, 128, 128);
+        Texture sheet = new Texture("sprites/enemy/trashmob_sprite_sheet.png");
         sheet.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
+        TextureRegion[][] grid = TextureRegion.split(sheet, FRAME_SIZE, FRAME_SIZE);
 
-        Array<TextureRegion> idleFrames = new Array<>();
-        for (int i = 0; i < 8; i++) {
-            idleFrames.add(grid[0][i]);
-        }
-        super.setIdleAnimation(new Animation<>(0.25f, idleFrames, Animation.PlayMode.LOOP));
+        animations.put(State.IDLE, createAnimation(grid[0], 8, 0.25f, Animation.PlayMode.LOOP));
+        animations.put(State.RUN, createAnimation(grid[2], 4, 0.07f, Animation.PlayMode.LOOP));
+        animations.put(State.ATTACK, createAnimation(grid[3], 4, 0.05f, Animation.PlayMode.NORMAL));
+        animations.put(State.DAMAGE, createAnimation(grid[4], 4, 0.10f, Animation.PlayMode.NORMAL));
+        animations.put(State.DEATH, createAnimation(grid[5], 8, 0.12f, Animation.PlayMode.NORMAL));
+        createBodyForm(world);
     }
 
-    public TrashMob(State state) {
-        super(50, 50, 50f, 40, 5, 128, 128);
-        currenState = state;
-
-        // Découpe des sprites
-        Texture sheet = new Texture("sprites/zombie/zombie_latest.png");
-        TextureRegion[][] grid = TextureRegion.split(sheet, 128, 128);
-        sheet.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
-
-        Array<TextureRegion> idleFrames = new Array<>();
-        for (int i = 0; i < 8; i++) {
-            idleFrames.add(grid[0][i]);
+    /**
+     * Construit une animation à partir d'une ligne de la spritesheet.
+     *
+     * @param row           ligne de la spritesheet
+     * @param frameCount    nombre de frames utilisées dans la ligne
+     * @param frameDuration durée d'une frame, en secondes
+     * @param mode          LOOP pour les animations continues, NORMAL pour les
+     *                      actions ponctuelles
+     */
+    private Animation<TextureRegion> createAnimation(TextureRegion[] row, int frameCount, float frameDuration,
+            Animation.PlayMode mode) {
+        Array<TextureRegion> frames = new Array<>();
+        for (int i = 0; i < frameCount; i++) {
+            frames.add(row[i]);
         }
-        super.setIdleAnimation(new Animation<>(0.25f, idleFrames, Animation.PlayMode.LOOP));
+        return new Animation<>(frameDuration, frames, mode);
     }
 
     // GET et SET state attribut
     public State getState() {
-        return currenState;
+        return currentState;
     }
 
-    public void setState(State state) {
-        this.currenState = state;
-    }
-
-    @Override
-    void update(float delta) {
-
-    }
+    /**
+     * Dessine la frame actuelle de l'animation, retournée si le joueur regarde à
+     * gauche.
+     */
 
     @Override
     public void render(SpriteBatch batch) {
-        TextureRegion currentFrame = idleAnimation.getKeyFrame(stateTime);
+        TextureRegion currentFrame = animations.get(currentState).getKeyFrame(stateTime);
 
-        if (facingLeft && !currentFrame.isFlipX()) {
-            currentFrame.flip(true, false);
-        } else if (!facingLeft && currentFrame.isFlipX()) {
-            currentFrame.flip(true, false);
-        }
+        float spriteX = position.x + HITBOX_WIDTH / 2f - DRAW_SIZE / 2f;
+        float spriteY = position.y - FEET_OFFSET * RENDER_SCALE;
+        // Une largeur négative dessine le sprite en miroir, de droite à gauche :
+        // il faut donc décaler le point de départ de la largeur du sprite.
+        boolean flip = isFacingLeft();
+        float drawWidth = flip ? -DRAW_SIZE : DRAW_SIZE;
+        float drawX = flip ? spriteX + DRAW_SIZE : spriteX;
 
-        batch.draw(currentFrame, position.x, position.y, 96 * 2, 96 * 2);
-
+        batch.draw(currentFrame, drawX, spriteY, drawWidth, DRAW_SIZE);
     }
-
-    @Override
-    public void move(Vector2 direction, float delta) {
-        // TODO Auto-generated method stub
-        
-    }
-
 }

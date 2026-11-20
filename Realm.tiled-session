@@ -1,0 +1,89 @@
+{
+    "activeFile": "assets/map/map.tmx",
+    "automapping.whileDrawing": false,
+    "expandedProjectPaths": [
+        ".",
+        "assets/map",
+        "assets"
+    ],
+    "file.lastUsedOpenFilter": "All Files (*)",
+    "fileStates": {
+        "": {
+            "scaleInDock": 1
+        },
+        "/home/anthony/Downloads/map/map.tmx": {
+            "scale": 2.1890625,
+            "selectedLayer": 0,
+            "viewCenter": {
+                "x": 304.0114204139901,
+                "y": 112.37687366167026
+            }
+        },
+        "assets/map.tmx": {
+            "scale": 0.5,
+            "selectedLayer": 0,
+            "viewCenter": {
+                "x": 655,
+                "y": 664
+            }
+        },
+        "assets/map/Fond.tsx": {
+            "dynamicWrapping": true,
+            "scaleInDock": 0.33,
+            "scaleInEditor": 1
+        },
+        "assets/map/map.tmx": {
+            "expandedGroupLayers": [
+                27,
+                30
+            ],
+            "scale": 0.33,
+            "selectedLayer": 4,
+            "viewCenter": {
+                "x": 2159.090909090909,
+                "y": 848.4848484848483
+            }
+        },
+        "assets/map/sol.tsx": {
+            "dynamicWrapping": false,
+            "scaleInDock": 0.33,
+            "scaleInEditor": 1
+        },
+        "assets/map/water.tsx": {
+            "dynamicWrapping": false,
+            "scaleInDock": 0.33,
+            "scaleInEditor": 1
+        },
+        "assets/map/world.tsx": {
+            "scaleInDock": 1,
+            "scaleInEditor": 1
+        },
+        "assets/world.tsx": {
+            "scaleInDock": 0.5,
+            "scaleInEditor": 1
+        }
+    },
+    "frame.defaultDuration": 100,
+    "last.imagePath": "/home/anthony/Documents/Epitech/Projet/realm2D/assets/image",
+    "map.height": 68,
+    "map.lastUsedFormat": "tmx",
+    "map.width": 120,
+    "openFiles": [
+        "assets/map/map.tmx"
+    ],
+    "project": "Realm.tiled-project",
+    "property.type": "string",
+    "recentFiles": [
+        "assets/map/map.tmx",
+        "assets/map/sol.tsx",
+        "assets/map/Fond.tsx",
+        "assets/map/water.tsx",
+        "/home/anthony/Downloads/map/map.tmx",
+        "assets/map.tmx",
+        "assets/world.tsx",
+        "assets/map/world.tsx"
+    ],
+    "resizeMap.removeObjects": true,
+    "tileset.lastUsedFormat": "tsx",
+    "tileset.type": 1
+}
