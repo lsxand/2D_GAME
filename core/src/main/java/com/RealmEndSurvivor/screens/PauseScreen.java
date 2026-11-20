@@ -1,6 +1,6 @@
 package com.RealmEndSurvivor.screens;
 
-import com.badlogic.gdx.Game;
+import com.RealmEndSurvivor.MainGame;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
@@ -19,7 +19,7 @@ import com.badlogic.gdx.utils.ScreenUtils;
 
 public class PauseScreen implements Screen{
 
-    private final Game game;
+    private final MainGame game;
     private final Screen gameScreen;
 
     private SpriteBatch batch;
@@ -34,7 +34,7 @@ public class PauseScreen implements Screen{
     private FrameBuffer blurBuffer;
     private TextureRegion blurRegion;
 
-    public PauseScreen(Game game, Screen gamScreen){
+    public PauseScreen(MainGame game, Screen gamScreen){
         this.game = game;
         this.gameScreen = gamScreen;
 

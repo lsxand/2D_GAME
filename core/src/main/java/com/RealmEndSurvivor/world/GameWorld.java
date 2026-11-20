@@ -82,10 +82,15 @@ public class GameWorld {
             if (!enemy.isAlive() && enemy.isDeathAnimationFinished()) {
                 gameObjects.remove(enemy);
                 world.destroyBody(enemy.getBody()); // libère le corps Box2D
+                enemy.dispose();
                 return true;
             }
             return false;
         });
+    }
+
+    public boolean isGameOver() {
+        return player.isDeathAnimationFinished();
     }
 
     public World getWorld() {
@@ -93,7 +98,12 @@ public class GameWorld {
     }
 
     public void dispose() {
+        for (Enemy enemy : monsters) {
+            enemy.dispose();
+        }
+        monsters.clear();
         player.dispose();
+        shape.dispose(); //ShapeRenderer de debug
         world.dispose();
     }
 

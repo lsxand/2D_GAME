@@ -30,7 +30,7 @@ public class BossEnemy extends Enemy {
     public BossEnemy(World world, int x, int y) {
         super(world, x, y, 50f, 100, 60, 150, new Club(25));
         // Découpe des sprites
-        Texture sheet = new Texture("sprites/enemy/boss_sprite_sheet.png");
+        sheet = new Texture("sprites/enemy/boss_sprite_sheet.png");
         sheet.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
         TextureRegion[][] grid = TextureRegion.split(sheet, FRAME_SIZE, FRAME_SIZE);
 
