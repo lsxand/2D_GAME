@@ -418,7 +418,8 @@ public class Player extends Character implements Disposable {
      *
      * @return true si le bouclier a été levé
      */
-    private boolean raiseShield() {
+    // Visibilité package : appelée par update(), et accessible aux tests
+    boolean raiseShield() {
         if (!isAlive() || shieldHp <= 0 || shieldRaised) {
             return false;
         }

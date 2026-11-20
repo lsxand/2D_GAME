@@ -12,8 +12,8 @@ public abstract class Character extends GameObject implements Movable {
     private int hp;
     private int maxHp;
     private Weapon weapon;
-    private float InvincibilityCooldown = 0f;
-    private float InvincibilityTimer = 0.5f;
+    private float InvincibilityCooldown = 0.56f;
+    private float InvincibilityTimer = 0f;
 
     public Character(float x, float y, float speed, int maxHp, Integer width, Integer height, Weapon weapon) {
         super(x, y, width, height);
