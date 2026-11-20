@@ -6,7 +6,11 @@ Développé en Java avec [libGDX](https://libgdx.com/) et le moteur physique Box
 
 ## Prérequis
 
-- **JDK 17 ou plus récent** pour lancer Gradle. Le code est compilé en Java 8, mais Gradle 9 a besoin d'un JDK récent.
+- **JDK 25** : le projet est développé et testé avec OpenJDK 25.0.5. Pour vérifier la version installée :
+  ```bash
+  java -version
+  ```
+  Le bytecode produit cible Java 8 (`sourceCompatibility = 8`), mais Gradle 9 a besoin d'un JDK récent pour fonctionner.
 - Aucune installation de Gradle n'est nécessaire : le wrapper `./gradlew` (ou `gradlew.bat` sous Windows) télécharge la bonne version.
 
 ## Lancer le jeu
@@ -21,7 +25,7 @@ Pour produire un `.jar` exécutable :
 
 ```bash
 ./gradlew lwjgl3:jar
-java -jar lwjgl3/build/libs/*.jar
+java -jar "lwjgl3/build/libs/Realms End Survivor-1.0.0.jar"
 ```
 
 ## Commandes
@@ -37,10 +41,10 @@ java -jar lwjgl3/build/libs/*.jar
 
 ## Gameplay
 
-- **Vagues** : quand tous les ennemis sont morts, une nouvelle vague arrive après 10 secondes de répit. Chaque vague contient plus d'ennemis que la précédente.
+- **Vagues** : la première vague arrive 10 secondes après le lancement. Ensuite, quand tous les ennemis sont morts, une nouvelle vague arrive après 10 secondes de répit. Le nombre d'ennemis est tiré au hasard et augmente en moyenne à chaque vague.
 - **Ennemis** :
   - *Trash mobs* : faibles et nombreux.
-  - *Tanks* : lents et résistants.
+  - *Tanks* : résistants et qui frappent fort.
   - *Boss* : un boss apparaît toutes les 5 vagues.
 - **Défense** : le bouclier absorbe les dégâts jusqu'à ce que ses PV tombent à zéro. Le joueur dispose de 2 potions de soin (+50 PV chacune).
 - **IA** : les ennemis suivent le joueur grâce à un *flow field*, une carte des distances recalculée quand le joueur change de case. Ils contournent ainsi les obstacles de la carte.
@@ -72,7 +76,7 @@ Le guide pour écrire de nouveaux tests est dans [Docs projets/test.md](Docs%20p
 │       ├── screens/           Écrans : menu, jeu, pause, game over, HUD
 │       ├── world/             Monde Box2D, chargement de la carte et de ses collisions
 │       ├── entities/          Joueur, ennemis, vagues, fabrique d'ennemis
-│       ├── weapons/           Armes (poings, épée)
+│       ├── weapons/           Armes (poings, épée, massue)
 │       └── ai/                Flow field pour le déplacement des ennemis
 ├── lwjgl3/            Lanceur desktop (fenêtre 1920×1080)
 └── Docs projets/      Game design document, diagramme de classes UML, planning
