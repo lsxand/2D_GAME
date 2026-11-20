@@ -43,11 +43,14 @@ test {
 // Couverture de code
 jacoco {
   toolVersion = "0.8.13"
-}
+}wd.24+8
 
 jacocoTestReport {
   dependsOn test
   reports {
     html.required = true
+  }
+  doLast {
+    println "Rapport JaCoCo : file://${reports.html.outputLocation.get().asFile}/index.html"
   }
 }

@@ -85,6 +85,22 @@ Pour voir plus de détails :
 Rapport HTML complet après chaque exécution :
 `core/build/reports/tests/test/index.html`
 
+### Couverture de code (JaCoCo)
+
+Le rapport JaCoCo est généré automatiquement après `core:test` (`finalizedBy jacocoTestReport`).
+Commande complète : tests + rapport + ouverture dans le navigateur :
+
+```bash
+./gradlew core:test core:jacocoTestReport && xdg-open core/build/reports/jacoco/test/html/index.html
+```
+
+- `xdg-open` ouvre le fichier avec le navigateur par défaut (Linux) ;
+  sous macOS remplacer par `open`, sous Windows par `start`.
+- Le `&&` garantit que le rapport ne s'ouvre que si les tests passent.
+
+Rapport HTML de couverture :
+`core/build/reports/jacoco/test/html/index.html`
+
 ### Avec VS Code
 
 1. Installer l'extension **Extension Pack for Java** (Microsoft).
