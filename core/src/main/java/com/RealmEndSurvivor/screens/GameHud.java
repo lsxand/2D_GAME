@@ -47,7 +47,7 @@ public class GameHud implements Disposable {
         shapeRenderer = new ShapeRenderer();
         
         // Chargement de l'image du contour (avec filtre Nearest pour garder le pixel-art net)
-        frameTexture = new Texture("image/hud_frames.png");
+        frameTexture = new Texture("ui/hud_frames.png");
         frameTexture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
 
         font = new BitmapFont();

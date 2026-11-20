@@ -4,7 +4,7 @@ import com.RealmEndSurvivor.entities.GameObject;
 import com.RealmEndSurvivor.entities.characters.enemies.Enemy;
 import com.RealmEndSurvivor.world.GameMap;
 import com.RealmEndSurvivor.world.GameWorld;
-import com.badlogic.gdx.Game;
+import com.RealmEndSurvivor.MainGame;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
@@ -21,7 +21,7 @@ import com.badlogic.gdx.physics.box2d.Box2DDebugRenderer;
  */
 public class GameScreen implements Screen {
 
-    private final Game game;
+    private final MainGame game;
     private SpriteBatch batch;
     private OrthographicCamera camera;
     private GameMap gameMap;
@@ -40,7 +40,7 @@ public class GameScreen implements Screen {
     private static final float VIEW_WIDTH = 1920f;
     private static final float VIEW_HEIGHT = 1080f;
 
-    public GameScreen(Game game) {
+    public GameScreen(MainGame game) {
         this.game = game;
     }
 
