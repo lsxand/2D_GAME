@@ -29,7 +29,7 @@ public class TankEnemy extends Enemy {
     }
 
     public TankEnemy(World world, int x, int y) {
-        super(world, x, y, 50f, 100, 15, 45, new Fists(15));
+        super(world, x, y, 50f, 100, 40, 90, new Fists(15));
         // Découpe des sprites
         Texture sheet = new Texture("sprites/enemy/tank_sprite_sheet.png");
         sheet.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Linear);

@@ -38,6 +38,7 @@ public final class FactoryEnemy {
             }
         }
 
+
         for (int i = 0; i < (wave * (Math.random() * 10)); i++) {
             Vector2 spawn = findSpawn(30, 50, monsters);
             if (spawn != null) {

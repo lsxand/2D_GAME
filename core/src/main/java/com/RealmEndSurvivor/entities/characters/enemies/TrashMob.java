@@ -19,14 +19,14 @@ public class TrashMob extends Enemy {
     private static  Integer START_X = 3840;
     private static  Integer START_Y = 2160;
     private static final int HITBOX_WIDTH = 30;
-    private static final int FEET_OFFSET = 0;
+    private static final int FEET_OFFSET = 25;
 
     public TrashMob(World world) {
         this(world, r.nextInt(START_X), r.nextInt(START_Y));
     }
 
     public TrashMob(World world, int x, int y) {
-        super(world, x, y, 50f, 40, 30, 50, new Fists(5));
+        super(world, x, y + FEET_OFFSET, 50f, 40, 30, 60, new Fists(5));
         // Découpe des sprites
         Texture sheet = new Texture("sprites/enemy/trashmob_sprite_sheet.png");
         sheet.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);

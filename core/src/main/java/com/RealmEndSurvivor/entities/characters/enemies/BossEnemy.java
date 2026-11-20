@@ -2,7 +2,7 @@ package com.RealmEndSurvivor.entities.characters.enemies;
 
 import java.util.Random;
 
-import com.RealmEndSurvivor.weapons.Fists;
+import com.RealmEndSurvivor.weapons.Club;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -28,7 +28,7 @@ public class BossEnemy extends Enemy {
     }
 
     public BossEnemy(World world, int x, int y) {
-        super(world, x, y, 50f, 100, 15, 45, new Fists(25));
+        super(world, x, y, 50f, 100, 60, 150, new Club(25));
         // Découpe des sprites
         Texture sheet = new Texture("sprites/enemy/boss_sprite_sheet.png");
         sheet.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
