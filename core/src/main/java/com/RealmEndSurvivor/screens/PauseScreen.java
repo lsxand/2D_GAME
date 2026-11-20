@@ -17,9 +17,14 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.utils.ScreenUtils;
 
+/**
+ * Écran de pause : affiche le jeu figé et flouté en fond,
+ * avec un bouton Reprendre et un bouton Quitter.
+ */
 public class PauseScreen implements Screen{
 
     private final Game game;
+    // Écran de jeu à réafficher quand on reprend
     private final Screen gameScreen;
 
     private SpriteBatch batch;
@@ -31,6 +36,7 @@ public class PauseScreen implements Screen{
 
     private Vector3 touchPoint;
     private ShapeRenderer shapeRenderer;
+    // Image réduite du jeu, utilisée comme fond flouté
     private FrameBuffer blurBuffer;
     private TextureRegion blurRegion;
 
@@ -52,6 +58,11 @@ public class PauseScreen implements Screen{
         quitButton = new Rectangle(300, 180, 200, 50);
     }
 
+    /**
+     * Fait une capture de l'écran de jeu et la réduit 6 fois.
+     * Une fois réagrandie avec un filtre linéaire, l'image paraît floue.
+     * À appeler juste avant d'afficher la pause.
+     */
     public void captureBlur() {
         if (blurBuffer != null) {
             blurBuffer.dispose();
@@ -81,6 +92,7 @@ public class PauseScreen implements Screen{
         Texture blurTexture = blurBuffer.getColorBufferTexture();
         blurTexture.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
         blurRegion = new TextureRegion(blurTexture);
+        // Le FrameBuffer est stocké à l'envers : on le retourne verticalement
         blurRegion.flip(false, true);
     }
 
@@ -110,6 +122,7 @@ public class PauseScreen implements Screen{
             }
         }
 
+        // 2. Fond : capture floutée du jeu
         Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
@@ -121,6 +134,7 @@ public class PauseScreen implements Screen{
         batch.draw(blurRegion, 0, 0, 800, 480);
         batch.end();
 
+        // 3. Voile noir semi-transparent pour faire ressortir le texte
         Gdx.gl.glEnable(GL20.GL_BLEND);
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
         shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);

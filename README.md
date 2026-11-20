@@ -1,5 +1,41 @@
 # Realms End Survivor
 
+## Le jeu
+
+**Realms End Survivor** est un jeu de survie en 2D vu de dessus. Vous incarnez un guerrier armé d'une épée et d'un bouclier, piégé dans un monde envahi par des monstres. Les ennemis arrivent par vagues de plus en plus nombreuses : tenez le plus longtemps possible !
+
+## Règles
+
+- Les monstres arrivent par **vagues**. La première commence 3 secondes après le lancement, puis une nouvelle vague arrive 10 secondes après que tous les ennemis ont été éliminés.
+- Chaque vague compte plus d'ennemis que la précédente :
+  - **TrashMob** : rapide et fragile (40 PV), il frappe faiblement.
+  - **Tank** : robuste (100 PV), il frappe plus fort.
+  - **Boss** : il apparaît toutes les 5 vagues et frappe très fort.
+- Les ennemis contournent les murs pour vous rejoindre et vous frappent au corps à corps.
+- Vous avez **100 PV**. Après avoir reçu un coup, vous êtes invincible un court instant.
+- Le **bouclier** (100 points) absorbe les dégâts tant qu'il est levé. Une fois cassé, il ne peut plus être relevé.
+- Vous avez **2 potions**, qui rendent chacune 50 PV.
+- La partie est perdue quand vos PV tombent à 0. Le but est de survivre au plus grand nombre de vagues.
+
+## Touches
+
+| Action | Touche |
+|---|---|
+| Se déplacer | `Z` `Q` `S` `D` (AZERTY) / `W` `A` `S` `D` (QWERTY) ou les flèches |
+| Courir | `Shift gauche` (maintenu) |
+| Attaquer à l'épée | `Espace` |
+| Lever le bouclier | `V` (maintenu) |
+| Boire une potion | `E` |
+| Pause | `Échap` |
+
+## Lancer le jeu
+
+```bash
+./gradlew lwjgl3:run
+```
+
+## Technique
+
 A [libGDX](https://libgdx.com/) project generated with [gdx-liftoff](https://github.com/libgdx/gdx-liftoff).
 
 This project was generated with a template including simple application launchers and a main class extending `Game` that sets the first screen.

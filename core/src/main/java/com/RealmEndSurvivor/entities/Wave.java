@@ -7,6 +7,11 @@ import com.RealmEndSurvivor.entities.characters.Player;
 import com.RealmEndSurvivor.entities.characters.enemies.Enemy;
 import com.badlogic.gdx.physics.box2d.World;
 
+/**
+ * Gère l'enchaînement des vagues d'ennemis.
+ * COOLDOWN : on attend avant la prochaine vague.
+ * FIGHTING : une vague est en cours, on attend que tous les ennemis soient morts.
+ */
 public class Wave {
     private enum State { COOLDOWN, FIGHTING }
 
