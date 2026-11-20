@@ -407,7 +407,6 @@ public class Player extends Character implements Disposable {
         }
         nbPotions--;
         heal(POTION_HEAL_AMOUNT);
-        Gdx.app.log("Player", "HP: " + getHp() + " | Potions: " + getNbPotions());
         return true;
     }
 
