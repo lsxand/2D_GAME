@@ -1,5 +1,6 @@
 package com.RealmEndSurvivor.weapons;
 
+// Arme du joueur : dégâts élevés et cooldown court
 public class Sword extends Weapon {
 
     private static final String NAME = "Épée";

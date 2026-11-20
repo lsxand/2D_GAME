@@ -19,6 +19,9 @@ import com.badlogic.gdx.physics.box2d.Box2DDebugRenderer;
 /**
  * First screen of the application. Displayed after the application is created.
  */
+/**
+ * First screen of the application. Displayed after the application is created.
+ */
 public class GameScreen implements Screen {
 
     private final MainGame game;

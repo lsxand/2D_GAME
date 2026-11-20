@@ -5,6 +5,11 @@ import com.badlogic.gdx.math.Rectangle;
 import com.RealmEndSurvivor.entities.characters.Character;
 import com.RealmEndSurvivor.entities.GameObject;
 
+/**
+ * Arme générique. Une attaque place une zone de dégâts carrée devant le porteur
+ * et blesse tous les personnages vivants d'une autre catégorie qui s'y trouvent.
+ * Un cooldown empêche d'attaquer en boucle.
+ */
 public abstract class Weapon {
 
     // *** ATTRIBUTES ***
@@ -12,7 +17,9 @@ public abstract class Weapon {
     private final int damage;
     private final float attackCooldown;
     private final float range;
+    // Temps restant avant la prochaine attaque possible
     private float attackTimer;
+    // Zone touchée par la dernière attaque (réutilisée pour éviter les allocations)
     private final Rectangle damageArea = new Rectangle();
     private final Vector2 offset = new Vector2();
     
@@ -24,6 +31,7 @@ public abstract class Weapon {
         this.range = range;
     }
 
+    // Centre la zone de dégâts à `range` pixels du centre du porteur, dans la direction visée
     private void placeDamageArea(Character owner, Vector2 direction){
         offset.set(direction).nor().scl(range);
         float centerX = owner.getPosition().x + owner.getHitboxWidth()/2f + offset.x;
@@ -32,6 +40,12 @@ public abstract class Weapon {
         damageArea.set(centerX - size/2f, centerY - size/2f, size, size);
     }
 
+    /**
+     * Inflige les dégâts à tous les personnages dans la zone, sauf le porteur,
+     * les morts et ceux de la même catégorie (pas de tir ami).
+     *
+     * @return nombre de cibles touchées
+     */
     private int applyDamage(Character owner){
         int targetsHit = 0;
         for (GameObject object : GameObject.allObjectsInstanced) {
@@ -60,6 +74,11 @@ public abstract class Weapon {
         return targetsHit;
     }
 
+    /**
+     * Lance une attaque si l'arme est prête et qu'une direction est donnée.
+     *
+     * @return true si l'attaque a eu lieu
+     */
     public boolean attack(Character owner, Vector2 direction){
         if (!canAttack() || direction.isZero()){
             return false;
@@ -70,6 +89,7 @@ public abstract class Weapon {
         return true;
     }
 
+    // Fait avancer le cooldown, à appeler à chaque frame
     public void updateCooldown(float delta) {
         if (this.attackTimer > 0f) {
             this.attackTimer -= delta;

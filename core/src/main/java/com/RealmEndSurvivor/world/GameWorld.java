@@ -57,7 +57,7 @@ public class GameWorld {
     public void update(float delta) {
         // 1. Apparition d'une nouvelle vague
         for (Enemy enemy : wave.update(delta, monsters.isEmpty())) {
-            enemy.setTarget(player); // corrige le bug n°2
+            enemy.setTarget(player);
             enemy.setFlowField(flowField);
             monsters.add(enemy);
             gameObjects.add(enemy);
@@ -103,7 +103,7 @@ public class GameWorld {
         }
         monsters.clear();
         player.dispose();
-        shape.dispose(); //ShapeRenderer de debug
+        shape.dispose(); // ShapeRenderer de debug
         world.dispose();
     }
 

@@ -15,6 +15,11 @@ import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.badlogic.gdx.graphics.Texture;
 
+/**
+ * Interface affichée par-dessus le jeu : barres de vie et de bouclier,
+ * nombre de potions et numéro de la vague.
+ * Utilise une résolution fixe (1920x1080) adaptée à la taille de la fenêtre.
+ */
 public class GameHud implements Disposable {
     private static final float HUD_WIDTH = 1920f;
     private static final float HUD_HEIGHT = 1080f;
@@ -86,6 +91,7 @@ public class GameHud implements Disposable {
         update(player, 0);
     }
 
+    // Met à jour les textes du HUD avec l'état actuel du joueur et de la vague
     public void update(Player player, int waveNumber) {
         healthLabel.setText((int)player.getHp() + " / " + (int)player.getMaxHp());
         shieldLabel.setText((int)player.getShieldHp() + " / " + (int)player.getMaxShieldHp());
@@ -133,6 +139,7 @@ public class GameHud implements Disposable {
         stage.draw();
     }
 
+    // Adapte le HUD à la nouvelle taille de la fenêtre
     public void resize(int width, int height) {
         viewport.update(width, height, true);
     }

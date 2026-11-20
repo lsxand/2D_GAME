@@ -47,7 +47,7 @@ class PlayerTest {
     // --- Création du joueur ---
 
     @Test
-    void nouveauJoueur_aTousSesPV() {
+    void newPlayerHasFullHp() {
         assertEquals(player.getMaxHp(), player.getHp());
         assertTrue(player.isAlive());
     }
@@ -55,7 +55,7 @@ class PlayerTest {
     // --- takeDamage ---
 
     @Test
-    void takeDamage_reduitLesPV() {
+    void takeDamageReducesHp() {
         // Act
         player.takeDamage(10);
         // Assert
@@ -63,13 +63,13 @@ class PlayerTest {
     }
 
     @Test
-    void takeDamage_neDescendJamaisSousZero() {
+    void takeDamageNeverGoesBelowZero() {
         player.takeDamage(player.getMaxHp() + 50);
         assertEquals(0, player.getHp());
     }
 
     @Test
-    void takeDamage_mortelle_leJoueurNestPlusVivant() {
+    void lethalDamageKillsPlayer() {
         player.takeDamage(player.getMaxHp());
         assertFalse(player.isAlive());
     }
@@ -77,7 +77,7 @@ class PlayerTest {
     // --- heal ---
 
     @Test
-    void heal_remonteLesPV() {
+    void healRestoresHp() {
         // Damage
         player.takeDamage(30);
         // Act
@@ -87,14 +87,14 @@ class PlayerTest {
     }
 
     @Test
-    void heal_neDepassePasLeMax() {
+    void healNeverExceedsMaxHp() {
         player.takeDamage(10);
         player.heal(500);
         assertEquals(player.getMaxHp(), player.getHp());
     }
 
     @Test
-    void heal_aPVPleins_neChangeRien() {
+    void healAtFullHpChangesNothing() {
         player.heal(50);
         assertEquals(player.getMaxHp(), player.getHp());
     }
@@ -102,23 +102,23 @@ class PlayerTest {
     // --- Shield ---
 
     @Test
-    void nouveauJoueur_aSonBouclierPlein() {
+    void newPlayerHasFullShield() {
         assertEquals(player.getMaxShieldHp(), player.getShieldHp());
     }
 
     @Test
-    void raiseShield_bouclierIntact_renvoieTrue() {
+    void raiseShieldWhenIntactReturnsTrue() {
         assertTrue(player.raiseShield());
     }
 
     @Test
-    void raiseShield_dejaLeve_renvoieFalse() {
+    void raiseShieldWhenAlreadyRaisedReturnsFalse() {
         player.raiseShield();
         assertFalse(player.raiseShield());
     }
 
     @Test
-    void bouclierLeve_absorbeLesDegats() {
+    void raisedShieldAbsorbsDamage() {
         // Arrange
         player.raiseShield();
         // Act
@@ -129,7 +129,7 @@ class PlayerTest {
     }
 
     @Test
-    void bouclierLeve_absorbeToutLeCoupQuiLeCasse() {
+    void raisedShieldAbsorbsWholeBreakingHit() {
         player.raiseShield();
         player.takeDamage(player.getMaxShieldHp() + 50);
         assertEquals(0, player.getShieldHp());          // jamais sous 0
@@ -137,7 +137,7 @@ class PlayerTest {
     }
 
     @Test
-    void bouclierCasse_seBaisse_etLeCoupSuivantTouche() {
+    void brokenShieldLowersAndNextHitLands() {
         player.raiseShield();
         player.takeDamage(player.getMaxShieldHp());
         // Le bouclier est cassé, donc baissé : le coup suivant touche la vie
@@ -146,14 +146,14 @@ class PlayerTest {
     }
 
     @Test
-    void bouclierCasse_neSeReleveplus() {
+    void brokenShieldCannotBeRaisedAgain() {
         player.raiseShield();
         player.takeDamage(player.getMaxShieldHp());
         assertFalse(player.raiseShield());
     }
 
     @Test
-    void bouclierBaisse_neProtegePas() {
+    void loweredShieldDoesNotProtect() {
         player.takeDamage(30);
         assertEquals(player.getMaxShieldHp(), player.getShieldHp());
         assertEquals(player.getMaxHp() - 30, player.getHp());
