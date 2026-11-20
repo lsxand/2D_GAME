@@ -5,10 +5,12 @@ import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 
+// Charge la carte Tiled (map.tmx) et la dessine
 public class GameMap {
 
     private final TiledMap map;
     private final OrthogonalTiledMapRenderer renderer;
+    // Taille de la carte en pixels
     private final int width;
     private final int height;
 
@@ -29,6 +31,7 @@ public class GameMap {
         return map;
     }
 
+    // Dessine seulement la partie de la carte vue par la caméra
     public void render(OrthographicCamera camera) {
         renderer.setView(camera);
         renderer.render();
