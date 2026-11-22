@@ -8,7 +8,6 @@ import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.FrameBuffer;
@@ -27,10 +26,10 @@ public class PauseScreen implements Screen{
     private final Screen gameScreen;
 
     private SpriteBatch batch;
-    private BitmapFont font;
     private OrthographicCamera camera;
 
     private Rectangle resumeButton;
+    private Rectangle restartButton;
     private Rectangle quitButton;
 
     private Vector3 touchPoint;
@@ -41,30 +40,34 @@ public class PauseScreen implements Screen{
 
     private Texture resumeTexture;
     private Texture resumeTextureL;
+    private Texture restartTexture;
+    private Texture restartTextureL;
     private Texture quitTexture;
     private Texture quitTextureL;
+    private Texture pauseTexture;
 
     public PauseScreen(MainGame game, Screen gamScreen){
         this.game = game;
         this.gameScreen = gamScreen;
 
         batch = new SpriteBatch();
-        font = new BitmapFont();
         shapeRenderer = new ShapeRenderer();
         camera = new OrthographicCamera();
         camera.setToOrtho(false, 800, 480);
 
+        pauseTexture = new Texture("ui/pause.png");
         resumeTexture = new Texture("ui/bouton_reprendre.png");
         resumeTextureL = new Texture("ui/bouton_reprendreL.png");
+        restartTexture = new Texture("ui/bouton_recommencer.png");
+        restartTextureL = new Texture("ui/bouton_recommencerL.png");
         quitTextureL = new Texture("ui/bouton_quitterL.png");
         quitTexture = new Texture("ui/bouton_quitter.png");
 
         touchPoint = new Vector3();
 
-        // Initialisation de la position et taille des boutons (X, Y, Largeur, Hauteur)
-        // Coordonnées centrées par exemple (pour un écran de 800x480)
-        resumeButton = new Rectangle(300, 260, 200, 50);
-        quitButton = new Rectangle(300, 180, 200, 50);
+        resumeButton = new Rectangle(300, 220, 200, 70);
+        restartButton = new Rectangle(300, 150, 200, 70);
+        quitButton = new Rectangle(300, 80, 200, 80);
     }
 
     /**
@@ -116,6 +119,7 @@ public class PauseScreen implements Screen{
         camera.unproject(touchPoint);
 
         boolean resumeHovered = resumeButton.contains(touchPoint.x, touchPoint.y);
+        boolean restartHovered = restartButton.contains(touchPoint.x, touchPoint.y);
         boolean quitHovered = quitButton.contains(touchPoint.x, touchPoint.y);
 
         // 1. Gestion des clics / touches
@@ -127,6 +131,12 @@ public class PauseScreen implements Screen{
             // Vérifier si on clique sur "Reprendre"
             if (resumeButton.contains(touchPoint.x, touchPoint.y)) {
                 game.setScreen(gameScreen); // Retour au jeu
+                return;
+            }
+
+            if (restartButton.contains(touchPoint.x, touchPoint.y)) {
+                game.startNewGame();
+                dispose();
                 return;
             }
 
@@ -149,7 +159,7 @@ public class PauseScreen implements Screen{
         batch.draw(blurRegion, 0, 0, 800, 480);
         batch.end();
 
-        // 3. Voile noir semi-transparent pour faire ressortir le texte
+        // 3. Voile noir semi-transparent pour faire ressortir l'interface
         Gdx.gl.glEnable(GL20.GL_BLEND);
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
         shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
@@ -160,9 +170,7 @@ public class PauseScreen implements Screen{
         Gdx.gl.glDisable(GL20.GL_BLEND);
 
         batch.begin();
-        
-        // Titre du menu pause
-        font.draw(batch, "PAUSE", 370, 360);
+        batch.draw(pauseTexture, 250, 270, 300, 200);
 
         if (resumeHovered) {
             batch.draw(resumeTextureL,
@@ -172,6 +180,16 @@ public class PauseScreen implements Screen{
             batch.draw(resumeTexture,
                 resumeButton.x, resumeButton.y,
                 resumeButton.width, resumeButton.height);
+        }
+
+        if (restartHovered) {
+            batch.draw(restartTextureL,
+                restartButton.x, restartButton.y,
+                restartButton.width, restartButton.height);
+        } else {
+            batch.draw(restartTexture,
+                restartButton.x, restartButton.y,
+                restartButton.width, restartButton.height);
         }
 
         if (quitHovered) {
@@ -196,8 +214,11 @@ public class PauseScreen implements Screen{
 
     @Override
     public void dispose() {
+        pauseTexture.dispose();
         resumeTexture.dispose();
         resumeTextureL.dispose();
+        restartTexture.dispose();
+        restartTextureL.dispose();
         quitTexture.dispose();
         quitTextureL.dispose();
     }
