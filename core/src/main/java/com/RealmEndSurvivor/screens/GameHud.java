@@ -15,6 +15,11 @@ import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.badlogic.gdx.graphics.Texture;
 
+/**
+ * Interface affichée par-dessus le jeu : barres de vie et de bouclier,
+ * nombre de potions et numéro de la vague.
+ * Utilise une résolution fixe (1920x1080) adaptée à la taille de la fenêtre.
+ */
 public class GameHud implements Disposable {
     private static final float HUD_WIDTH = 1920f;
     private static final float HUD_HEIGHT = 1080f;
@@ -24,8 +29,9 @@ public class GameHud implements Disposable {
     private final BitmapFont font;
     private final ShapeRenderer shapeRenderer;
 
-    // Texture du cadre (doit être placée dans assets/textures/hud_frame.png)
+    // Textures du cadre et de l'indicateur de vague
     private final Texture frameTexture;
+    private final Texture waveTexture;
     private final SpriteBatch batch;
 
     private final Label healthLabel;
@@ -47,8 +53,10 @@ public class GameHud implements Disposable {
         shapeRenderer = new ShapeRenderer();
         
         // Chargement de l'image du contour (avec filtre Nearest pour garder le pixel-art net)
-        frameTexture = new Texture("image/hud_frames.png");
+        frameTexture = new Texture("ui/hud_frames.png");
         frameTexture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
+        waveTexture = new Texture("ui/wave.png");
+        waveTexture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
 
         font = new BitmapFont();
         font.getData().setScale(1.5f);
@@ -60,8 +68,8 @@ public class GameHud implements Disposable {
         waveLabel = new Label("", labelStyle);
         waveLabel.setFontScale(2f);
         waveLabel.setAlignment(Align.center);
-        waveLabel.setSize(300f, 50f);
-        waveLabel.setPosition((HUD_WIDTH - waveLabel.getWidth()) / 2f, HUD_HEIGHT - 75f);
+        waveLabel.setSize(100f, 50f);
+        waveLabel.setPosition((HUD_WIDTH - waveLabel.getWidth()) / 2f, 940f);
 
         Table table = new Table();
         table.setFillParent(true);
@@ -86,11 +94,12 @@ public class GameHud implements Disposable {
         update(player, 0);
     }
 
+    // Met à jour les textes du HUD avec l'état actuel du joueur et de la vague
     public void update(Player player, int waveNumber) {
         healthLabel.setText((int)player.getHp() + " / " + (int)player.getMaxHp());
         shieldLabel.setText((int)player.getShieldHp() + " / " + (int)player.getMaxShieldHp());
         potionLabel.setText((int)player.getNbPotions());
-        waveLabel.setText("Vague : " + waveNumber);
+        waveLabel.setText(String.valueOf(waveNumber));
     }
 
     public void render(Player player) {
@@ -126,6 +135,7 @@ public class GameHud implements Disposable {
         batch.setProjectionMatrix(viewport.getCamera().combined);
         batch.begin();
         batch.draw(frameTexture, 40f, 880f, 400f, 180f);
+        batch.draw(waveTexture, 860f, 925f, 200f, 125f);
         batch.end();
 
         // 3. Dessin de l'UI classique (Textes du Stage)
@@ -133,6 +143,7 @@ public class GameHud implements Disposable {
         stage.draw();
     }
 
+    // Adapte le HUD à la nouvelle taille de la fenêtre
     public void resize(int width, int height) {
         viewport.update(width, height, true);
     }
@@ -143,5 +154,6 @@ public class GameHud implements Disposable {
         font.dispose();
         shapeRenderer.dispose();
         frameTexture.dispose();
+        waveTexture.dispose();
     }
 }

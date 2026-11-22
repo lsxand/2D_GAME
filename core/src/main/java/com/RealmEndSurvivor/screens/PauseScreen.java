@@ -1,6 +1,6 @@
 package com.RealmEndSurvivor.screens;
 
-import com.badlogic.gdx.Game;
+import com.RealmEndSurvivor.MainGame;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
@@ -8,7 +8,6 @@ import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.FrameBuffer;
@@ -17,45 +16,65 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.utils.ScreenUtils;
 
+/**
+ * Écran de pause : affiche le jeu figé et flouté en fond,
+ * avec un bouton Reprendre et un bouton Quitter.
+ */
 public class PauseScreen implements Screen{
 
-    private final Game game;
+    private final MainGame game;
     private final Screen gameScreen;
 
     private SpriteBatch batch;
-    private BitmapFont font;
     private OrthographicCamera camera;
 
-    private static final Rectangle RESUME_BUTTON = new Rectangle(300, 260, 200, 50);
-    private static final Rectangle QUIT_BUTTON = new Rectangle(300, 180, 200, 50);
+    private Rectangle resumeButton;
+    private Rectangle restartButton;
+    private Rectangle quitButton;
 
     private Vector3 touchPoint;
     private ShapeRenderer shapeRenderer;
+    // Image réduite du jeu, utilisée comme fond flouté
     private FrameBuffer blurBuffer;
     private TextureRegion blurRegion;
 
-    public PauseScreen(Game game, Screen gamScreen){
+    private Texture resumeTexture;
+    private Texture resumeTextureL;
+    private Texture restartTexture;
+    private Texture restartTextureL;
+    private Texture quitTexture;
+    private Texture quitTextureL;
+    private Texture pauseTexture;
+
+    public PauseScreen(MainGame game, Screen gamScreen){
         this.game = game;
         this.gameScreen = gamScreen;
 
         batch = new SpriteBatch();
-        font = new BitmapFont();
         shapeRenderer = new ShapeRenderer();
         camera = new OrthographicCamera();
         camera.setToOrtho(false, 800, 480);
 
+        pauseTexture = new Texture("ui/pause.png");
+        resumeTexture = new Texture("ui/bouton_reprendre.png");
+        resumeTextureL = new Texture("ui/bouton_reprendreL.png");
+        restartTexture = new Texture("ui/bouton_recommencer.png");
+        restartTextureL = new Texture("ui/bouton_recommencerL.png");
+        quitTextureL = new Texture("ui/bouton_quitterL.png");
+        quitTexture = new Texture("ui/bouton_quitter.png");
+
         touchPoint = new Vector3();
 
+        resumeButton = new Rectangle(300, 220, 200, 70);
+        restartButton = new Rectangle(300, 150, 200, 70);
+        quitButton = new Rectangle(300, 80, 200, 80);
     }
 
-    static boolean isResumeButtonAt(float x, float y) {
-        return RESUME_BUTTON.contains(x, y);
-    }
-
-    static boolean isQuitButtonAt(float x, float y) {
-        return QUIT_BUTTON.contains(x, y);
-    }
-
+    /**
+     * Fait une capture de l'écran de jeu et la réduit 6 fois.
+     * Une fois réagrandie avec un filtre linéaire, l'image paraît floue.
+     * À appeler juste avant d'afficher la pause.
+     */
     public void captureBlur() {
         if (blurBuffer != null) {
             blurBuffer.dispose();
@@ -85,6 +104,7 @@ public class PauseScreen implements Screen{
         Texture blurTexture = blurBuffer.getColorBufferTexture();
         blurTexture.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
         blurRegion = new TextureRegion(blurTexture);
+        // Le FrameBuffer est stocké à l'envers : on le retourne verticalement
         blurRegion.flip(false, true);
     }
 
@@ -94,6 +114,13 @@ public class PauseScreen implements Screen{
             game.setScreen(gameScreen);
             return;
         }
+
+        touchPoint.set(Gdx.input.getX(), Gdx.input.getY(), 0);
+        camera.unproject(touchPoint);
+
+        boolean resumeHovered = resumeButton.contains(touchPoint.x, touchPoint.y);
+        boolean restartHovered = restartButton.contains(touchPoint.x, touchPoint.y);
+        boolean quitHovered = quitButton.contains(touchPoint.x, touchPoint.y);
 
         // 1. Gestion des clics / touches
         if (Gdx.input.justTouched()) {
@@ -107,6 +134,12 @@ public class PauseScreen implements Screen{
                 return;
             }
 
+            if (restartButton.contains(touchPoint.x, touchPoint.y)) {
+                game.startNewGame();
+                dispose();
+                return;
+            }
+
             // Vérifier si on clique sur "Quitter"
             if (isQuitButtonAt(touchPoint.x, touchPoint.y)) {
                 Gdx.app.exit(); // Quitter l'application
@@ -114,6 +147,7 @@ public class PauseScreen implements Screen{
             }
         }
 
+        // 2. Fond : capture floutée du jeu
         Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
@@ -125,23 +159,50 @@ public class PauseScreen implements Screen{
         batch.draw(blurRegion, 0, 0, 800, 480);
         batch.end();
 
+        // 3. Voile noir semi-transparent pour faire ressortir l'interface
         Gdx.gl.glEnable(GL20.GL_BLEND);
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
         shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
         shapeRenderer.setColor(0, 0, 0, 0.4f);
         shapeRenderer.rect(0, 0, 800, 480);
         shapeRenderer.end();
+
         Gdx.gl.glDisable(GL20.GL_BLEND);
 
         batch.begin();
-        
-        // Titre du menu pause
-        font.draw(batch, "PAUSE", 370, 360);
+        batch.draw(pauseTexture, 250, 270, 300, 200);
 
-        // Texte des boutons (vous pouvez dessiner des rectangles graphiques derrière si besoin)
-        font.draw(batch, "Reprendre", RESUME_BUTTON.x + 60, RESUME_BUTTON.y + 30);
-        font.draw(batch, "Quitter", QUIT_BUTTON.x + 75, QUIT_BUTTON.y + 30);
+        if (resumeHovered) {
+            batch.draw(resumeTextureL,
+                resumeButton.x, resumeButton.y,
+                resumeButton.width, resumeButton.height);
+        } else {
+            batch.draw(resumeTexture,
+                resumeButton.x, resumeButton.y,
+                resumeButton.width, resumeButton.height);
+        }
 
+        if (restartHovered) {
+            batch.draw(restartTextureL,
+                restartButton.x, restartButton.y,
+                restartButton.width, restartButton.height);
+        } else {
+            batch.draw(restartTexture,
+                restartButton.x, restartButton.y,
+                restartButton.width, restartButton.height);
+        }
+
+        if (quitHovered) {
+            batch.draw(quitTextureL,
+                quitButton.x, quitButton.y,
+                quitButton.width, quitButton.height);
+        } else {
+            batch.draw(quitTexture,
+                quitButton.x, quitButton.y,
+                quitButton.width, quitButton.height);
+        }
+
+        batch.setColor(1f, 1f, 1f, 1f);
         batch.end();
     }
 
@@ -153,11 +214,12 @@ public class PauseScreen implements Screen{
 
     @Override
     public void dispose() {
-        batch.dispose();
-        font.dispose();
-        shapeRenderer.dispose();
-        if (blurBuffer != null) {
-            blurBuffer.dispose();
-        }
+        pauseTexture.dispose();
+        resumeTexture.dispose();
+        resumeTextureL.dispose();
+        restartTexture.dispose();
+        restartTextureL.dispose();
+        quitTexture.dispose();
+        quitTextureL.dispose();
     }
 }

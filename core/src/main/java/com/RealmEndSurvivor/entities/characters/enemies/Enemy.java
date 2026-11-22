@@ -1,8 +1,6 @@
 package com.RealmEndSurvivor.entities.characters.enemies;
 
-import java.util.ArrayList;
 import java.util.EnumMap;
-import java.util.List;
 
 import com.RealmEndSurvivor.ai.FlowField;
 import com.RealmEndSurvivor.entities.characters.Character;
@@ -11,20 +9,26 @@ import com.RealmEndSurvivor.weapons.Weapon;
 import com.RealmEndSurvivor.world.B2DWorldCreator;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.Body;
 import com.badlogic.gdx.physics.box2d.BodyDef;
 import com.badlogic.gdx.physics.box2d.PolygonShape;
 import com.badlogic.gdx.physics.box2d.World;
+import com.badlogic.gdx.graphics.Texture;
 
+/**
+ * Base de tous les ennemis : poursuit le joueur en contournant les murs,
+ * l'attaque quand il est à portée et gère ses états (course, attaque, dégât, mort).
+ * Les sous-classes ne définissent que leurs stats et leurs animations.
+ */
 public abstract class Enemy extends Character {
-
-    public static List<Enemy> allEnemyInstancied = new ArrayList<>();
 
     protected enum State {
         IDLE, RUN, ATTACK, DAMAGE, DEATH
     }
 
+    protected Texture sheet;
     private Player target;
     private FlowField flowField; // carte des distances partagée, donnée par GameWorld
     private final Vector2 direction = new Vector2();
@@ -42,9 +46,9 @@ public abstract class Enemy extends Character {
             Integer height, Weapon weapon) {
         super(x, y, speed, maxHp, width, height, weapon);
         super.setCollisionType(CollisionType.ENEMY);
-        allEnemyInstancied.add(this);
     }
 
+    // Calcule le vecteur entre le centre de l'ennemi et le centre du joueur
     private void updateToTarget() {
         float targetCenterX = target.getPosition().x + target.getHitboxWidth() / 2f;
         float targetCenterY = target.getPosition().y + target.getHitboxHeight() / 2f;
@@ -59,14 +63,36 @@ public abstract class Enemy extends Character {
             return;
         }
         updateToTarget();
-        float dist = toTarget.len();
-        if (dist <= getWeapon().getRange()) {
+        if (isTargetInReach()) {
             if (attack(toTarget)) {
                 stateTime = 0f;
             }
         } else {
             setState(State.RUN);
         }
+    }
+
+    /**
+     * Distance entre les BORDS des deux hitbox (0 si elles se touchent).
+     * On ne mesure pas de centre à centre : un ennemi haut de 60 px collé
+     * au-dessus du joueur aurait déjà ses centres à 55 px, au-delà de la portée
+     * des poings (50 px), et n'attaquerait jamais.
+     */
+    private float distanceToTarget() {
+        Rectangle me = getHitbox();
+        Rectangle other = target.getHitbox();
+        float dx = Math.max(0f, Math.max(other.x - (me.x + me.width), me.x - (other.x + other.width)));
+        float dy = Math.max(0f, Math.max(other.y - (me.y + me.height), me.y - (other.y + other.height)));
+        return (float) Math.sqrt(dx * dx + dy * dy);
+    }
+
+    /**
+     * La zone de dégâts de l'arme est un carré de côté "range" centré à "range"
+     * du centre de l'ennemi : elle couvre au moins range / 2 au-delà de son bord,
+     * quel que soit le côté d'où vient le joueur.
+     */
+    private boolean isTargetInReach() {
+        return distanceToTarget() <= getWeapon().getRange() / 2f;
     }
 
     // SET target attribut
@@ -113,17 +139,20 @@ public abstract class Enemy extends Character {
                 moveToTarget();
                 break;
             default:
-                updateFreeState(delta); // IDLE, WALK, RUN
+                updateFreeState(delta);
                 break;
         }
     }
 
+    /**
+     * Avance vers le joueur tant qu'il est hors de portée.
+     * Une fois à portée (ou au contact), s'arrête et passe en ATTACK.
+     */
     private void moveToTarget() {
         updateToTarget();
-        float dist = toTarget.len();
         float speed = getSpeed() / B2DWorldCreator.PIXELS_PER_METER;
 
-        if (dist > getWeapon().getRange() && !collidesWith(target)) {
+        if (!isTargetInReach() && !collidesWith(target)) {
             float myCenterX = getPosition().x + getHitboxWidth() / 2f;
             float myCenterY = getPosition().y + getHitboxHeight() / 2f;
             // Suit la carte des distances pour contourner les murs.
@@ -165,12 +194,14 @@ public abstract class Enemy extends Character {
         die();
     }
 
+    // Recopie la position du corps Box2D (en mètres, au centre) vers la position du jeu (en pixels, coin bas-gauche)
     public void syncPositionFromPhysics() {
         position.set(body.getPosition().x * B2DWorldCreator.PIXELS_PER_METER - getHitboxWidth() / 2f,
                 body.getPosition().y * B2DWorldCreator.PIXELS_PER_METER - getHitboxHeight() / 2f);
         updateHitbox();
     }
 
+    // Choisit le côté vers lequel l'ennemi regarde, pour retourner le sprite
     private void updateFacing() {
         float vx = body.getLinearVelocity().x;
         if (currentState == State.ATTACK && target != null) {
@@ -214,6 +245,7 @@ public abstract class Enemy extends Character {
         }
     }
 
+    // Vrai quand l'ennemi est mort et que son animation de mort est finie : il peut être retiré
     public boolean isDeathAnimationFinished() {
         return currentState == State.DEATH
                 && animations.get(State.DEATH).isAnimationFinished(stateTime);
@@ -231,6 +263,7 @@ public abstract class Enemy extends Character {
         return body;
     }
 
+    // Arrête l'ennemi et le sort du monde : plus de collision ni de physique
     public void die() {
         body.setLinearVelocity(0f, 0f);
         allObjectsInstanced.remove(this);
@@ -238,6 +271,10 @@ public abstract class Enemy extends Character {
         body.setActive(false);
     }
 
+    /**
+     * Crée le corps physique Box2D de l'ennemi, de la taille de sa hitbox.
+     * À appeler à la fin du constructeur des sous-classes.
+     */
     protected void createBodyForm(World world) {
         BodyDef bodyDef = new BodyDef();
         bodyDef.type = BodyDef.BodyType.DynamicBody;
@@ -256,5 +293,12 @@ public abstract class Enemy extends Character {
 
         bodyShape.dispose();
         body.setUserData(this);
+    }
+
+    public void dispose(){
+        if (sheet != null) {
+            sheet.dispose();
+            sheet = null;
+        }
     }
 }

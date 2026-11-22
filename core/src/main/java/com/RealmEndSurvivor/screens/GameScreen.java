@@ -1,35 +1,28 @@
 package com.RealmEndSurvivor.screens;
 
-import com.RealmEndSurvivor.entities.GameObject;
 import com.RealmEndSurvivor.entities.characters.enemies.Enemy;
 import com.RealmEndSurvivor.world.GameMap;
 import com.RealmEndSurvivor.world.GameWorld;
-import com.badlogic.gdx.Game;
+import com.RealmEndSurvivor.MainGame;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
-import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
-import com.badlogic.gdx.math.Rectangle;
-import com.badlogic.gdx.physics.box2d.Box2DDebugRenderer;
 
 /**
  * First screen of the application. Displayed after the application is created.
  */
 public class GameScreen implements Screen {
 
-    private final Game game;
+    private final MainGame game;
     private SpriteBatch batch;
     private OrthographicCamera camera;
     private GameMap gameMap;
     private GameWorld gameWorld;
     private GameHud gameHud;
     private PauseScreen pauseScreen;
-
-    private Box2DDebugRenderer debugRenderer;
 
     // Définition des dimensions du monde (4x 1080p en configuration 2x2)
     public static final float WORLD_WIDTH = 3840f;
@@ -40,7 +33,7 @@ public class GameScreen implements Screen {
     private static final float VIEW_WIDTH = 1920f;
     private static final float VIEW_HEIGHT = 1080f;
 
-    public GameScreen(Game game) {
+    public GameScreen(MainGame game) {
         this.game = game;
     }
 
@@ -61,7 +54,6 @@ public class GameScreen implements Screen {
         gameWorld = new GameWorld(gameMap.getMap());
         gameHud = new GameHud(batch, gameWorld.getPlayer());
 
-        debugRenderer = new Box2DDebugRenderer();
         pauseScreen = new PauseScreen(game, this);
     }
 
@@ -92,6 +84,11 @@ public class GameScreen implements Screen {
         // 1. Mettre à jour la logique du monde (physique + joueur)
         gameWorld.update(delta);
 
+        if (gameWorld.isGameOver()) {
+            game.setScreen(new GameOverScreen(game));
+            return;
+        }
+
         // 2. Faire suivre la caméra par le joueur (en utilisant ton code de clamp avec
         // gameMap.getWidth/Height)
         updateCamera(gameWorld.getPlayer().getPosition().x, gameWorld.getPlayer().getPosition().y);
@@ -110,23 +107,7 @@ public class GameScreen implements Screen {
         }
         batch.end();
 
-        // --------------------------------------------------------------------------
-        // DEBUG HITBOX <
-        gameWorld.shape.setProjectionMatrix(camera.combined); // même caméra que le batch
-        gameWorld.shape.begin(ShapeType.Line);
-        gameWorld.shape.setColor(Color.MAGENTA);
-        for (GameObject gameObject : gameWorld.gameObjects) {
-            Rectangle h = gameObject.getHitbox();
-            gameWorld.shape.rect(h.x, h.y, h.width, h.height);
-        }
-        gameWorld.shape.end();
-        // --------------------------------------------------------------------------
-        // DEBUG HITBOX >
-
-        // --- ÉTAPE 5 : Affichage des lignes de collision Box2D (pour tester) ---
-        // debugRenderer.render(gameWorld.getWorld(), camera.combined);
-
-        // // --- ÉTAPE 6 : Affichage du HUD par-dessus le jeu ---
+        // // --- ÉTAPE 5 : Affichage du HUD par-dessus le jeu ---
         gameHud.update(gameWorld.getPlayer(), gameWorld.getWaveNumber());
         gameHud.render(gameWorld.getPlayer());
 
@@ -144,17 +125,17 @@ public class GameScreen implements Screen {
 
     @Override
     public void pause() {
-        // Mets le jeux en pause.
+        return;
     }
 
     @Override
     public void resume() {
-        // Reprend après fin pause.
+        return;
     }
 
     @Override
     public void hide() {
-
+        return;
     }
 
     @Override
@@ -163,7 +144,6 @@ public class GameScreen implements Screen {
         gameWorld.dispose();
         gameHud.dispose();
         batch.dispose();
-        debugRenderer.dispose();
         pauseScreen.dispose();
     }
 
