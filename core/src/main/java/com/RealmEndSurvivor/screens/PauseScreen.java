@@ -129,7 +129,7 @@ public class PauseScreen implements Screen{
             camera.unproject(touchPoint);
 
             // Vérifier si on clique sur "Reprendre"
-            if (isResumeButtonAt(touchPoint.x, touchPoint.y)) {
+            if (resumeButton.contains(touchPoint.x, touchPoint.y)) {
                 game.setScreen(gameScreen); // Retour au jeu
                 return;
             }
@@ -141,7 +141,7 @@ public class PauseScreen implements Screen{
             }
 
             // Vérifier si on clique sur "Quitter"
-            if (isQuitButtonAt(touchPoint.x, touchPoint.y)) {
+            if (quitButton.contains(touchPoint.x, touchPoint.y)) {
                 Gdx.app.exit(); // Quitter l'application
                 return;
             }
