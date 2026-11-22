@@ -4,6 +4,7 @@ import com.RealmEndSurvivor.MainGame;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Rectangle;
@@ -15,6 +16,8 @@ public class GameOverScreen implements Screen {
     private static final float VIEW_WIDTH = 800f;
     private static final float VIEW_HEIGHT = 450f;
     private static final float BUTTON_SIZE = 100f;
+    private static final float GAME_OVER_WIDTH = 600f;
+    private static final float GAME_OVER_HEIGHT = 337.5f;
 
     private final MainGame game;
     private final SpriteBatch batch;
@@ -49,10 +52,16 @@ public class GameOverScreen implements Screen {
             }
         }
 
+        Gdx.gl.glClearColor(0f, 0f, 0f, 1f);
+        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+
         viewport.apply();
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
-        batch.draw(backgroundTexture, 0f, 0f, VIEW_WIDTH, VIEW_HEIGHT);
+        batch.draw(backgroundTexture,
+                (VIEW_WIDTH - GAME_OVER_WIDTH) / 2f,
+                (VIEW_HEIGHT - GAME_OVER_HEIGHT) / 2f,
+                GAME_OVER_WIDTH, GAME_OVER_HEIGHT);
 
         touchPoint.set(Gdx.input.getX(), Gdx.input.getY());
         viewport.unproject(touchPoint);
