@@ -4,29 +4,60 @@ Jeu 2D de survie en vue de dessus, dans un univers dark fantasy. Le joueur affro
 
 Développé en Java avec [libGDX](https://libgdx.com/) et le moteur physique Box2D, dans le cadre du module T-JAV-501 d'Epitech.
 
-## Prérequis
+## Installation et lancement (Ubuntu / Debian)
 
-- **JDK 25** : le projet est développé et testé avec OpenJDK 25.0.5. Pour vérifier la version installée :
-  ```bash
-  java -version
-  ```
-  Le bytecode produit cible Java 8 (`sourceCompatibility = 8`), mais Gradle 9 a besoin d'un JDK récent pour fonctionner.
-- Aucune installation de Gradle n'est nécessaire : le wrapper `./gradlew` (ou `gradlew.bat` sous Windows) télécharge la bonne version.
+Ces étapes partent d'une machine sur laquelle rien n'est installé : ni Java, ni Gradle, ni Git. Le projet est développé sous Ubuntu 26.04 avec OpenJDK 25.0.5.
 
-## Lancer le jeu
+### 1. Installer Git et le JDK 25
+
+```bash
+sudo apt update
+sudo apt install -y git openjdk-25-jdk
+```
+
+Installez bien le paquet `-jdk` et non `-jre` : la compilation a besoin du compilateur `javac`.
+
+### 2. Vérifier l'installation de Java
+
+```bash
+java -version
+javac -version
+```
+
+Les deux commandes doivent afficher une version **25**. Si une autre version apparaît (plusieurs JDK installés), choisissez la 25 comme version par défaut, puis vérifiez à nouveau :
+
+```bash
+sudo update-alternatives --config java
+sudo update-alternatives --config javac
+```
+
+### 3. Récupérer le projet
+
+```bash
+git clone https://github.com/EpitechMscProPromo2029/T-JAV-501-REN-5-1-2d_game-1.git
+cd T-JAV-501-REN-5-1-2d_game-1
+```
+
+Le dépôt est privé : il faut un compte GitHub ayant accès au dépôt. Git demande alors l'identifiant GitHub et, en guise de mot de passe, un [jeton d'accès personnel](https://github.com/settings/tokens).
+
+### 4. Lancer le jeu
 
 ```bash
 ./gradlew lwjgl3:run
 ```
 
-Le premier lancement télécharge les dépendances et prend un peu de temps.
+Gradle n'a pas besoin d'être installé : le script `./gradlew` télécharge lui-même la bonne version de Gradle, puis toutes les dépendances du jeu (libGDX, LWJGL, Box2D). Le premier lancement nécessite donc une connexion internet et prend plusieurs minutes (environ 750 Mo téléchargés). Les lancements suivants sont rapides et fonctionnent hors ligne.
 
-Pour produire un `.jar` exécutable :
+### Produire un `.jar` exécutable (optionnel)
 
 ```bash
 ./gradlew lwjgl3:jar
 java -jar "lwjgl3/build/libs/Realms End Survivor-1.0.0.jar"
 ```
+
+Ce `.jar` contient tout le jeu. Pour y jouer sur une autre machine, il suffit d'y installer un runtime Java (`sudo apt install -y openjdk-25-jre`) puis de lancer la commande `java -jar` ci-dessus : ni Git, ni Gradle, ni internet ne sont nécessaires.
+
+> Note technique : le bytecode produit cible Java 8 (`sourceCompatibility = 8`), mais Gradle 9 a besoin d'un JDK récent pour fonctionner.
 
 ## Commandes
 
@@ -52,20 +83,6 @@ java -jar "lwjgl3/build/libs/Realms End Survivor-1.0.0.jar"
 
 Le game design complet (objectifs, mécaniques prévues, bestiaire) est décrit dans [Docs projets/game_design_document.md](Docs%20projets/game_design_document.md).
 
-## Tests et couverture
-
-```bash
-./gradlew core:test core:jacocoTestReport && xdg-open core/build/reports/jacoco/test/html/index.html
-```
-
-Cette commande lance les tests, génère le rapport de couverture JaCoCo, puis l'ouvre dans le navigateur. Si un test échoue, le rapport ne s'ouvre pas.
-
-Les tests JUnit 5 se trouvent dans `core/src/test/java`. Ils utilisent le backend *headless* de libGDX, donc aucune fenêtre ne s'ouvre pendant leur exécution.
-
-> `xdg-open` n'existe que sous Linux. Sous macOS, remplacez-le par `open`. Sous Windows, ouvrez le fichier `core/build/reports/jacoco/test/html/index.html` à la main.
-
-Le guide pour écrire de nouveaux tests est dans [Docs projets/test.md](Docs%20projets/test.md).
-
 ## Structure du projet
 
 ```
@@ -79,14 +96,15 @@ Le guide pour écrire de nouveaux tests est dans [Docs projets/test.md](Docs%20p
 │       ├── weapons/           Armes (poings, épée, massue)
 │       └── ai/                Flow field pour le déplacement des ennemis
 ├── lwjgl3/            Lanceur desktop (fenêtre 1920×1080)
-└── Docs projets/      Game design document, diagramme de classes UML, planning
+└── Docs projets/      Game design document, diagrammes UML, planning
 ```
 
-La carte se modifie avec [Tiled](https://www.mapeditor.org/) : ouvrir `Realm.tiled-project`, puis `assets/map/map.tmx`.
+La carte se modifie avec [Tiled](https://www.mapeditor.org/) : ouvrir directement `assets/map/map.tmx`.
 
 ## Documentation
 
 - [Game design document](Docs%20projets/game_design_document.md)
-- [Diagramme de classes UML](Docs%20projets/diagramme_de_classes_uml.md)
-- [Planning et Gantt](Docs%20projets/planning_et_gantt_java.md)
+- [Diagramme de classes UML](Docs%20projets/UML.md)
+- [Planning et Gantt](Docs%20projets/GANTT.md)
+- [Diagramme d'état des Trash mobs](Docs%20projets/diagramme_d_etat_TrashMob.png)
 - [Guide des tests](Docs%20projets/test.md)
