@@ -6,6 +6,7 @@ import java.util.List;
 import com.RealmEndSurvivor.ai.FlowField;
 import com.RealmEndSurvivor.entities.Wave;
 import com.RealmEndSurvivor.entities.characters.Player;
+import com.RealmEndSurvivor.entities.characters.enemies.BossEnemy;
 import com.RealmEndSurvivor.entities.characters.enemies.Enemy;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.math.Vector2;
@@ -67,6 +68,9 @@ public class GameWorld {
         // 4. Nettoyage, APRÈS la boucle (corrige le bug n°1)
         monsters.removeIf(enemy -> {
             if (!enemy.isAlive() && enemy.isDeathAnimationFinished()) {
+                if (enemy instanceof BossEnemy) {
+                    player.addPotion();
+                }
                 world.destroyBody(enemy.getBody()); // libère le corps Box2D
                 enemy.dispose();
                 return true;

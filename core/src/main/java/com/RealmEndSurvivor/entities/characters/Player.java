@@ -401,13 +401,25 @@ public class Player extends Character implements Disposable {
      *
      * @return true si la potion a été bue
      */
-    private boolean usePotion() {
+    boolean usePotion() {
         if (nbPotions <= 0 || !isAlive() || getHp() >= getMaxHp()) {
             return false;
         }
         nbPotions--;
         heal(POTION_HEAL_AMOUNT);
-        Gdx.app.log("Player", "HP: " + getHp() + " | Potions: " + getNbPotions());
+        return true;
+    }
+
+    /**
+     * Ajoute une potion sans dépasser le nombre maximal transportable.
+     *
+     * @return true si une potion a été ajoutée
+     */
+    public boolean addPotion() {
+        if (nbPotions >= MAX_POTIONS) {
+            return false;
+        }
+        nbPotions++;
         return true;
     }
 
@@ -446,8 +458,6 @@ public class Player extends Character implements Disposable {
             shieldHp = Math.max(0, shieldHp);
             if (shieldHp <= 0) {
                 lowerShield();
-                // Test
-                Gdx.app.log("Player", "Bouclier cassé");
             }
         } else {
             super.takeDamage(amount);
